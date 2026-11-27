@@ -100,3 +100,6 @@ number-live|transitions-dev/frontend-web-engineering|Our dashboard revenue tile 
 polish-vs-audit|improve-animations|Audit the motion in this app and give me a plan of fixes; the timing feels off in places.
 store-screenshots|app-store-screenshots|App Store Connect rejected our screenshot upload with "File dimensions are invalid" in the 6.1/6.3 slot - regenerate the set per display size.
 store-screenshots-new|app-store-screenshots|We need to produce the App Store screenshot sets for our first submission; shots should show the real screens.
+human-feed-threads|threads-engagement|Plan this week's Threads posts and replies for our pet app so the account feels like a real person, not just promo.
+human-ig-negative|social-copy|Make this week's Instagram captions for our pet app sound more human and less like ads.
+human-feed-x-negative|x-engagement|Plan this week's X posts so our account feels like a real person, not just promo.

@@ -1,6 +1,6 @@
 ---
 name: threads-engagement
-description: Research, draft, publish, measure, and improve authentic Threads posts and replies for any project or account. Use for topic discovery, ranked-feed analysis, natural project-native or indie-builder voice, community engagement, product promotion, launch conversations, listening experiments, performance reviews, and converting repeated feedback into evidence-backed content patterns.
+description: Research, draft, publish, measure, and improve authentic Threads posts and replies for any project or account. Use for topic discovery, ranked-feed analysis, natural project-native or indie-builder voice, community engagement, product promotion, launch conversations, listening experiments, performance reviews, and converting repeated feedback into evidence-backed content patterns. Threads only: not for X (→ x-engagement) or other platforms' captions (→ social-copy).
 ---
 
 # Threads Engagement
@@ -86,6 +86,11 @@ Prefer a few distinct, recent, high-fit conversations over a volume quota.
 Avoid replying to several posts with the same hook, CTA, or product claim.
 Match the emotional temperature and language of the parent post. Do not use
 unrelated viral content as an ad slot.
+
+The volume preference above is for replies to outside conversations. A request
+for a week of posts, or for the account to "feel like a person", is planned
+with [human-feed.md](references/human-feed.md), which sets its own reply budget
+and gates it with `scripts/feed_check.py`.
 
 ### 4. Choose a natural voice mode
 
@@ -288,3 +293,6 @@ rules are in [the learning ledger](references/learning-ledger.md#pattern-maturit
 - Run [threads_learning.py](scripts/threads_learning.py) for deterministic
   validation and descriptive pattern reporting. The script never publishes,
   edits, likes, follows, or contacts anyone.
+- Run [feed_check.py](scripts/feed_check.py) on a week plan twice: on the
+  shape before drafting (text gates `NOT_RUN`) and on the drafts after. A post
+  with no owner-supplied source returns `BLOCKED`. Never invent a source.
