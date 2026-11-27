@@ -1,0 +1,331 @@
+{
+ "_doc": "Tones: who is speaking. A tone is a stance in plain words, a few writer moves (judged, NOT_RUN at the gate), and rules the gate checks (case, punctuation, emoji count, pronouns, address, slang, length). Measured from a 2026-11-27 study of indie-app Threads accounts, then rounded and tightened into house rules; no account's words, openers or emoji choices are stored here. A project adds its own emoji palette per tone in threads.json. Tone is a separate axis from post structure (references/voice-adapters.md modes) and from post type (post_types.json). One account keeps one primary tone; a second tone is for a second speaker (a mascot) or a narrow post type. gate_separates: true when the tone's own study account(s) pass these rules at least 20 points more often than other same-language accounts, on posts with no list and no link (backtest of 2026-11-27 corpus, in-sample). When false, the gate still enforces the limits, but whether a post sounds like this tone is judged (TONE-FIT: NOT_RUN). emoji_min applies to format posts only. typical_chars: the rounded median post length for the tone; writer.py pick scores length against it.",
+ "version": "1.0.0",
+ "tones": {
+  "cozy-maker": {
+   "languages": [
+    "en",
+    "ja"
+   ],
+   "human_like": true,
+   "stance": "a maker talking about the things they made and the everyday life around them; warm, soft-spoken, never loud",
+   "moves": [
+    "one personal detail per post (a place, a daily object, a habit)",
+    "plain words over big claims",
+    "a question to the reader at most once"
+   ],
+   "basis": "1 account in the study (brand-type feed with a warm voice), bands rounded",
+   "case": "any",
+   "limits": {
+    "chars": 360,
+    "lines": 6,
+    "emoji_min": 1,
+    "emoji_max": 3
+   },
+   "exclaim_max": 0,
+   "question_max": 1,
+   "ellipsis_max": 0,
+   "allcaps_words_max": 0,
+   "pronoun_first": {
+    "en": [
+     "i",
+     "i'm",
+     "my",
+     "me"
+    ],
+    "ja": [
+     "私",
+     "わたし"
+    ]
+   },
+   "pronoun_first_banned": {
+    "en": [
+     "we",
+     "we're",
+     "our",
+     "us"
+    ]
+   },
+   "address": {
+    "en": [
+     "you"
+    ],
+    "ja": []
+   },
+   "gate_separates": true,
+   "typical_chars": 90
+  },
+  "quiet-builder": {
+   "languages": [
+    "en"
+   ],
+   "human_like": true,
+   "stance": "a builder writing plain sentences about what they did and what went wrong; dry, exact, slightly self-aware",
+   "moves": [
+    "say the thing in sentence one",
+    "a real number or the real name of a tool",
+    "a short second line that undercuts the first"
+   ],
+   "basis": "3 accounts in the study that read as a person who happens to build (quiet-maker feeds), bands pooled and rounded",
+   "case": "sentence",
+   "limits": {
+    "chars": 500,
+    "lines": 8,
+    "emoji_min": 0,
+    "emoji_max": 1
+   },
+   "exclaim_max": 1,
+   "question_max": 1,
+   "ellipsis_max": 0,
+   "allcaps_words_max": 1,
+   "pronoun_first": {
+    "en": [
+     "i",
+     "my",
+     "me"
+    ]
+   },
+   "pronoun_first_banned": {
+    "en": []
+   },
+   "gate_separates": true,
+   "typical_chars": 160
+  },
+  "lowercase-storyteller": {
+   "languages": [
+    "en"
+   ],
+   "human_like": true,
+   "stance": "a person telling a running story about their life and their project in lowercase, like a text to a friend",
+   "moves": [
+    "lowercase throughout",
+    "a stake or a character that comes back across posts",
+    "end on the feeling, not the lesson"
+   ],
+   "basis": "1 account in the study that reads as a person first, with campaigns in bursts (storyteller feed), bands rounded",
+   "case": "lower",
+   "limits": {
+    "chars": 360,
+    "lines": 5,
+    "emoji_min": 0,
+    "emoji_max": 1
+   },
+   "exclaim_max": 1,
+   "question_max": 1,
+   "ellipsis_max": 1,
+   "allcaps_words_max": 1,
+   "pronoun_first": {
+    "en": [
+     "i",
+     "my",
+     "me"
+    ]
+   },
+   "pronoun_first_banned": {
+    "en": []
+   },
+   "gate_separates": true,
+   "typical_chars": 150
+  },
+  "dev-receipt": {
+   "languages": [
+    "vi"
+   ],
+   "human_like": true,
+   "stance": "a solo dev posting real numbers and real friction, slightly self-mocking; short",
+   "moves": [
+    "the number or the error first",
+    "one particle (rồi, nhé, thôi) instead of an exclamation",
+    "no conclusion; leave it unresolved"
+   ],
+   "basis": "1 account in the study (quiet-maker feed), bands rounded",
+   "case": "any",
+   "limits": {
+    "chars": 260,
+    "lines": 4,
+    "emoji_min": 0,
+    "emoji_max": 2
+   },
+   "exclaim_max": 1,
+   "question_max": 1,
+   "ellipsis_max": 1,
+   "allcaps_words_max": 0,
+   "pronoun_first": {
+    "vi": [
+     "mình",
+     "tôi"
+    ]
+   },
+   "pronoun_first_banned": {
+    "vi": [
+     "tui",
+     "t",
+     "tao",
+     "tau",
+     "tớ",
+     "chúng tôi",
+     "chúng mình",
+     "bọn mình",
+     "em"
+    ]
+   },
+   "address": {
+    "vi": [
+     "mọi người",
+     "anh em",
+     "các bác"
+    ]
+   },
+   "address_banned": {
+    "vi": [
+     "quý khách",
+     "quý vị",
+     "các bạn thân mến",
+     "chúng mày",
+     "bây"
+    ]
+   },
+   "teencode_banned": [
+    "vcl",
+    "vl",
+    "vkl",
+    "đm",
+    "dm",
+    "cc",
+    "vãi"
+   ],
+   "gate_separates": true,
+   "typical_chars": 65
+  },
+  "mascot-banter": {
+   "languages": [
+    "vi"
+   ],
+   "human_like": true,
+   "stance": "the product's mascot or recurring character talking in its own playful voice about its day and its people",
+   "moves": [
+    "the character speaks, the maker doesn't",
+    "tease the reader, then answer them",
+    "longer story posts are fine; one joke per post"
+   ],
+   "basis": "1 account in the study (storyteller feed with a character voice), bands rounded",
+   "case": "any",
+   "limits": {
+    "chars": 500,
+    "lines": 10,
+    "emoji_min": 0,
+    "emoji_max": 4
+   },
+   "exclaim_max": 2,
+   "question_max": 2,
+   "ellipsis_max": 1,
+   "allcaps_words_max": 1,
+   "pronoun_first": {
+    "vi": [
+     "tui",
+     "mình",
+     "tớ",
+     "em"
+    ]
+   },
+   "pronoun_first_banned": {
+    "vi": [
+     "tôi",
+     "chúng tôi"
+    ]
+   },
+   "address": {
+    "vi": [
+     "mọi người",
+     "mn"
+    ]
+   },
+   "address_banned": {
+    "vi": [
+     "quý khách",
+     "quý vị"
+    ]
+   },
+   "teencode_banned": [
+    "vcl",
+    "vl",
+    "vkl",
+    "đm",
+    "dm",
+    "cc",
+    "vãi"
+   ],
+   "gate_separates": false,
+   "typical_chars": 280
+  },
+  "genz-discovery": {
+   "languages": [
+    "vi"
+   ],
+   "human_like": false,
+   "types": [
+    "pitch"
+   ],
+   "stance": "an excited young user showing something on a real screen; the maker says it's theirs",
+   "moves": [
+    "show the screen, then react",
+    "one '+ ' feature line per point",
+    "say it's yours (the disclosure line)"
+   ],
+   "basis": "1 account in the study, a promo-heavy feed; allowed for pitch posts only, because a feed in this tone reads as a billboard",
+   "case": "any",
+   "limits": {
+    "chars": 400,
+    "lines": 7,
+    "emoji_min": 0,
+    "emoji_max": 4
+   },
+   "exclaim_max": 1,
+   "question_max": 1,
+   "ellipsis_max": 0,
+   "allcaps_words_max": 1,
+   "pronoun_first": {
+    "vi": [
+     "t",
+     "tui"
+    ]
+   },
+   "pronoun_first_banned": {
+    "vi": [
+     "tôi",
+     "chúng tôi",
+     "em",
+     "tớ"
+    ]
+   },
+   "address": {
+    "vi": [
+     "mn",
+     "ae",
+     "mấy bà",
+     "mấy đứa",
+     "bây"
+    ]
+   },
+   "address_banned": {
+    "vi": [
+     "quý khách",
+     "quý vị",
+     "các bạn thân mến"
+    ]
+   },
+   "teencode_banned": [
+    "vcl",
+    "vl",
+    "vkl",
+    "đm",
+    "dm",
+    "cc",
+    "vãi",
+    "con điên"
+   ],
+   "gate_separates": false,
+   "typical_chars": 140
+  }
+ }
+}

@@ -185,13 +185,13 @@ REPLY_TEXT = [
     "haha same, my build sat in review for four days", "the second screenshot is so clean, what font is that",
     "congrats on the first sale, that one feels different", "honestly ads ruined most of the apps I used to like",
     "I'd love a dark mode on this too", "drawing it by hand shows, the little wobble is nice",
-    "cute cat, what's her name", "rejected for the same reason last month, adding a demo account fixed it",
+    "nice desk setup, what's that lamp", "rejected for the same reason last month, adding a demo account fixed it",
     "4am deploys are a lifestyle at this point", "what did you use for the charts", "ok this made me laugh",
     "the onboarding copy here is really kind", "mine does that too when it's hungry", "that sunrise from the desk though",
     "how long did the review take this time", "the before and after is wild", "rooting for this one",
-    "my dog would destroy that toy in a minute", "good call cutting the feature", "this is the most relatable post today",
+    "my laptop would not survive that commute", "good call cutting the feature", "this is the most relatable post today",
     "is the widget live yet", "love that you answered every comment",
-    "this is a lovely idea for a timer. I made a small one for vet reminders, exampleapp, if your cat ever needs one",
+    "this is a lovely idea for a timer. I made a small one for habit streaks, exampleapp, if you ever need one",
     "the color on the second one is perfect"]
 
 
@@ -200,12 +200,12 @@ def _person():
     times = ["07:10", "21:40", "12:05", "09:30", "23:15", "16:20"]
     types = ["struggle", "life", "community", "proof", "opinion", "craft"]
     texts = ["build got rejected again, third time. one more try tonight",
-             "cat knocked my coffee over the keyboard at 7am. we're fine",
+             "knocked my coffee over the keyboard at 7am. we're fine",
              "a user sent me five bugs instead of a one star review. thank you, whoever you are",
              "12 people paid this month. small, but it's 12",
              "not every app needs to change the world on day one",
              "drew the empty state three times. the sleeping one stayed"]
-    topics = ["Indie dev", "Cats", "Indie dev", "App building", "App building", "Cats"]
+    topics = ["Indie dev", "Morning routines", "Indie dev", "App building", "App building", "Morning routines"]
     posts = [{"id": f"p{i}", "day": d, "time": t, "type": ty, "topic": tp, "source": f"owner note {d}", "text": [x]}
              for i, (d, t, ty, tp, x) in enumerate(zip(days, times, types, topics, texts))]
     replies = [{"id": f"r{i}", "target": "stranger", "parent": "someone's post", "text": t} for i, t in enumerate(REPLY_TEXT)]
@@ -219,7 +219,7 @@ def _billboard():
         d = f"2026-12-0{i + 1}"
         plan["posts"].append({"id": f"p{i}", "day": d, "time": "09:00", "type": "life" if i == 1 else "pitch",
                               "source": f"owner screenshot {d}",
-                              "text": [f"exampleapp is the best free app for pet owners, download now (day {i + 1})"]})
+                              "text": [f"exampleapp is the best free habit app ever, download now (day {i + 1})"]})
     plan["replies"] = [{"id": f"r{i}", "target": "stranger", "parent": "unrelated photo",
                         "text": "exampleapp free app https://exampleapp.test"} for i in range(3)]
     return plan
@@ -256,10 +256,10 @@ def self_test():
     p = _person(); p["replies"][1]["text"] = "same here"; p["replies"][2]["text"] = "same here!"; run("short repeated reaction", p, "PASS")
     p = _person()
     for i, r in enumerate(p["replies"][:8]):
-        r.update(invited=True, text=["exampleapp: vets, meds, one calendar", "mine! exampleapp.test",
-                                     "exampleapp, made it after my cat's third missed deworming",
-                                     "exampleapp (iOS) if anyone has a senior cat", "exampleapp, still tiny",
-                                     "made exampleapp for this exact problem", "exampleapp.test, free for one pet",
+        r.update(invited=True, text=["exampleapp: habits, streaks, one calendar", "mine! exampleapp.test",
+                                     "exampleapp, made it after my third missed workout week",
+                                     "exampleapp (iOS) if anyone tracks streaks", "exampleapp, still tiny",
+                                     "made exampleapp for this exact problem", "exampleapp.test, free for one habit",
                                      "exampleapp 🐾"][i])
     run("varied plugs and links answering 'drop your app' threads", p, "PASS")
     p["replies"][0]["text"] = p["replies"][2]["text"] + " ok"
@@ -288,7 +288,7 @@ def self_test():
         "HF-PITCH-RUN": m(lambda p: set_types(p, [3, 4], "pitch")),
         "HF-REST": m(lambda p: add_post(p, "slept ten hours, no regrets", day="2026-12-03", time="14:00") or add_post(p, "rain all day, stayed in with tea", day="2026-12-06", time="19:00")),
         "HF-CLOCK": m(lambda p: [q.update(time=t) for q, t in zip(p["posts"], ["9:00", "09:05", "9:10", "09:15", "9:20", "09:30"])]),
-        "HF-TOPIC": m(lambda p: [q.update(topic="Cats") for q in p["posts"][:3]]),
+        "HF-TOPIC": m(lambda p: [q.update(topic="Morning routines") for q in p["posts"][:3]]),
         "HF-REPLIES": m(lambda p: p["replies"].pop()),
         "HF-REPLY-PLUG": m(lambda p: [r.update(text=r["text"] + ", I use exampleapp for this") for r in p["replies"][:8]]),
         "HF-REPLY-ENGAGE-FIRST": m(lambda p: p["replies"][22].update(text="exampleapp does this too, nice timer")),

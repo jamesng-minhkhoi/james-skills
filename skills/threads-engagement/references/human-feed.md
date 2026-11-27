@@ -62,10 +62,11 @@ that lies passes the script and still reads as an ad.
    screenshots, user messages, numbers, rejections and decisions. Every post,
    whatever its type, gets a `source` naming one of those and its date, e.g.
    `"owner screenshot 2026-11-30: 12 paid subscriptions"`. Only the owner can
-   supply a source. The agent never writes one: a made-up pet, user, rejection
+   supply a source. The agent never writes one: a made-up moment, user, rejection
    or number is a fake persona with better grammar, and texture works only
    because it is true.
-2. **Write the shape pass.** Fill `type`, `day`, `time`, `topic` and
+2. **Write the shape pass.** In a writer project (`threads.json` present), run
+   `writer.py plan` instead of steps 2–3 ([writer.md](writer.md)). Otherwise fill `type`, `day`, `time`, `topic` and
    `source` for each post, and leave `"text": []`. When the composer has no
    Topic field, drop `topic` and set top-level `"native_topic": "unavailable"`
    instead. Plan at least 4 replies per post (`target`, `parent`, empty
@@ -78,7 +79,9 @@ that lies passes the script and still reads as an ad.
      nothing.
    - **FAIL on a shape gate:** change the plan and rerun.
    - **NOT_RUN** on the text gates is expected at this point. Continue.
-4. **Draft** each post with SKILL.md steps 4–4b in the account's voice. Keep
+4. **Draft** each post with SKILL.md steps 4–4b in the account's voice. In a
+   writer project, write each slot through [writer.md](writer.md) instead; this
+   step's reply rules still apply. Keep
    texture posts short, and unresolved where that's true. On strangers'
    posts, react to what they made or said first. Name the product in at most
    a third of those replies, only after 25 characters of engaging, and never

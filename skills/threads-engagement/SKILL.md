@@ -1,6 +1,6 @@
 ---
 name: threads-engagement
-description: Research, draft, publish, measure, and improve authentic Threads posts and replies for any project or account. Use for topic discovery, ranked-feed analysis, natural project-native or indie-builder voice, community engagement, product promotion, launch conversations, listening experiments, performance reviews, and converting repeated feedback into evidence-backed content patterns. Threads only: not for X (→ x-engagement) or other platforms' captions (→ social-copy).
+description: Research, draft, publish, measure, and improve authentic Threads posts and replies for any project or account. Use for topic discovery, ranked-feed analysis, natural project-native or indie-builder voice, deterministic templated format posts and their icon-row images, community engagement, product promotion, launch conversations, listening experiments, performance reviews, and converting repeated feedback into evidence-backed content patterns. Threads only: not for X (→ x-engagement) or other platforms' captions (→ social-copy).
 ---
 
 # Threads Engagement
@@ -87,10 +87,13 @@ Avoid replying to several posts with the same hook, CTA, or product claim.
 Match the emotional temperature and language of the parent post. Do not use
 unrelated viral content as an ad slot.
 
-The volume preference above is for replies to outside conversations. A request
-for a week of posts, or for the account to "feel like a person", is planned
-with [human-feed.md](references/human-feed.md), which sets its own reply budget
-and gates it with `scripts/feed_check.py`.
+The volume preference above is for replies to outside conversations. A week of
+posts, or an account that should "feel like a person", is planned with
+[human-feed.md](references/human-feed.md) and gated by `scripts/feed_check.py`.
+When the project has a `threads.json`, new posts and planned replies go
+through [writer.md](references/writer.md): code plans, briefs, gates and picks,
+and only the wording is generated. Format posts (F1–F5) and the F1 icon-row
+image follow [formats.md](references/formats.md). Editing given text stays here.
 
 ### 4. Choose a natural voice mode
 
@@ -145,8 +148,8 @@ distribution field for discovery-oriented posts. A `Thread` is the post format;
 it is not the same thing as a native Topic.
 
 - Choose one relevant Topic from Buffer's visible autocomplete or topic control.
-  Prefer the target audience's real interest (for example, pet care or
-  multi-pet households) over a broad or unrelated trending suggestion.
+  Prefer the target audience's real interest (for example, a specific
+  hobby, job, or routine the reader has) over a broad or unrelated trending suggestion.
 - Record the exact Topic, source (`manual`, `suggested`, or `trending`), audience
   node, and fit rationale beside the draft. Never use a celebrity or unrelated
   trend as a reach shortcut.
@@ -290,9 +293,8 @@ rules are in [the learning ledger](references/learning-ledger.md#pattern-maturit
 
 - Read [learning-ledger.md](references/learning-ledger.md) before recording or
   auditing engagement results.
-- Run [threads_learning.py](scripts/threads_learning.py) for deterministic
-  validation and descriptive pattern reporting. The script never publishes,
-  edits, likes, follows, or contacts anyone.
+- Run [threads_learning.py](scripts/threads_learning.py) to validate and report
+  the ledger. No script here publishes, likes, follows, or contacts anyone.
 - Run [feed_check.py](scripts/feed_check.py) on a week plan twice: on the
   shape before drafting (text gates `NOT_RUN`) and on the drafts after. A post
   with no owner-supplied source returns `BLOCKED`. Never invent a source.

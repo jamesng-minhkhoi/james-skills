@@ -1,0 +1,268 @@
+{
+ "_doc": "Format posts F1-F5: mechanics only (post count, length, line and list shape, required media, markers). Wording lives in the project's templates.json, never here. 'voices' lists the tones a format is specified for. Which post types may carry a format is post_types.json 'formats' (one table). Rule IDs: FMT-TONE, FMT-POSTS, FMT-SHAPE, FMT-STRUCT, FMT-MEDIA, FMT-TOPIC, FMT-INPUT.",
+ "version": "1.0.0",
+ "formats": {
+  "F1": {
+   "name": "curation list",
+   "voices": [
+    "cozy-maker",
+    "dev-receipt",
+    "genz-discovery"
+   ],
+   "posts": 2,
+   "post1": {
+    "chars": {
+     "en": [
+      30,
+      110
+     ],
+     "vi": [
+      30,
+      110
+     ],
+     "ja": [
+      15,
+      70
+     ]
+    },
+    "lines": [
+     1,
+     1
+    ],
+    "must_match": {
+     "en": "^\\d+ ",
+     "ja": "\\d+つ",
+     "vi": "^\\d+ "
+    },
+    "must_contain_self_marker": true
+   },
+   "post2": {
+    "chars": [
+     60,
+     500
+    ],
+    "numbered_items": [
+     3,
+     5
+    ],
+    "last_item_contains_item_marker": true,
+    "item_chars_max": 110
+   },
+   "media": {
+    "required": true,
+    "kinds": [
+     "image"
+    ],
+    "spec": "N icons/product photos in one row, labels under, soft blurred real-looking background, ours last"
+   },
+   "topic": "optional",
+   "list_size_options": [
+    3,
+    4
+   ]
+  },
+  "F2": {
+   "name": "receipt one-liner",
+   "voices": [
+    "dev-receipt",
+    "cozy-maker"
+   ],
+   "posts": [
+    1,
+    2
+   ],
+   "post1": {
+    "chars": [
+     15,
+     160
+    ],
+    "lines": [
+     1,
+     3
+    ]
+   },
+   "post2": {
+    "chars": [
+     10,
+     220
+    ],
+    "lines": [
+     1,
+     3
+    ]
+   },
+   "media": {
+    "required": true,
+    "kinds": [
+     "screenshot"
+    ],
+    "proof_required": true,
+    "spec": "one raw uncropped screenshot of a real number; blur customer PII"
+   },
+   "topic": "required"
+  },
+  "F3": {
+   "name": "screen demo (disclosed by default)",
+   "voices": [
+    "genz-discovery",
+    "dev-receipt"
+   ],
+   "posts": 2,
+   "post1": {
+    "chars": [
+     60,
+     320
+    ],
+    "lines": [
+     2,
+     6
+    ],
+    "feature_bullets": [
+     2,
+     4
+    ]
+   },
+   "post2": {
+    "chars": [
+     10,
+     160
+    ],
+    "lines": [
+     1,
+     2
+    ],
+    "link_required": true
+   },
+   "media": {
+    "required": true,
+    "kinds": [
+     "video",
+     "photos"
+    ],
+    "spec": "phone-filmed screen, 10-20s or 3-6 photos, hand in frame, no mockups"
+   },
+   "topic": "required"
+  },
+  "F4": {
+   "name": "peer question",
+   "voices": [
+    "dev-receipt",
+    "cozy-maker"
+   ],
+   "posts": 1,
+   "post1": {
+    "chars": [
+     40,
+     280
+    ],
+    "lines": [
+     1,
+     4
+    ],
+    "question_exact": 1
+   },
+   "filled_slots": [
+    "problem",
+    "tried",
+    "question"
+   ],
+   "media": {
+    "required": false,
+    "kinds": [
+     "screenshot"
+    ]
+   },
+   "topic": "required"
+  },
+  "F5": {
+   "name": "converter (origin / pov / tour / milestone / call)",
+   "voices": [
+    "cozy-maker",
+    "dev-receipt",
+    "genz-discovery"
+   ],
+   "posts": [
+    1,
+    2
+   ],
+   "subtypes": {
+    "origin": {
+     "chars": [
+      80,
+      360
+     ],
+     "lines": [
+      2,
+      5
+     ],
+     "media": [
+      "image",
+      "photos"
+     ]
+    },
+    "pov": {
+     "chars": [
+      20,
+      110
+     ],
+     "lines": [
+      1,
+      1
+     ],
+     "must_match": "^POV: ",
+     "media": [
+      "video",
+      "screenshot"
+     ]
+    },
+    "tour": {
+     "chars": [
+      60,
+      300
+     ],
+     "lines": [
+      1,
+      4
+     ],
+     "media": [
+      "video"
+     ],
+     "post2_price_required": true
+    },
+    "milestone": {
+     "chars": [
+      30,
+      300
+     ],
+     "lines": [
+      2,
+      6
+     ],
+     "must_match_digit": true,
+     "media": [
+      "screenshot"
+     ]
+    },
+    "call": {
+     "chars": [
+      30,
+      220
+     ],
+     "lines": [
+      1,
+      4
+     ],
+     "question_exact": 1,
+     "media": []
+    }
+   },
+   "topic": "optional"
+  }
+ },
+ "media_kinds": [
+  "image",
+  "photos",
+  "video",
+  "screenshot"
+ ]
+}

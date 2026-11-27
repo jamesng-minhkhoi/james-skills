@@ -19,7 +19,7 @@ Required fields:
   "surface": "search-top",
   "visible_position": 1,
   "target_age_hours": 3.5,
-  "topic": "pet care routines",
+  "topic": "morning routines",
   "audience_job": "compare solutions",
   "first_line": "The visible opening line",
   "visible_metrics": {"likes": 120, "replies": 18, "reposts": 4},
@@ -65,6 +65,13 @@ For every action, add an `outcome` object when results are available:
   }
 }
 ```
+
+Posts made through the writer pipeline ([writer.md](writer.md)) may add two
+optional top-level fields to the action record: `post_type`, one of the types in
+`scripts/post_types.json`, and `voice`, the tone used. `writer.py weights`
+reads `post_type`, and applies the maturity labels below to positive and to
+negative outcomes separately. Records without it still validate and are skipped
+there.
 
 Allowed `assessment` values are `positive`, `neutral`, `negative`, and
 `unknown`. Do not convert missing metrics into zero. Do not compare a fresh
