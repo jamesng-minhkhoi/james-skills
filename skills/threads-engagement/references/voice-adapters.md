@@ -157,3 +157,13 @@ AI,” “too polished,” “too salesy,” or “this feels like me” as feed
 not as proof of a detector's classification. Look for repeated feedback across
 comparable posts, then promote only the underlying mechanic—not a copied phrase—
 into shared guidance.
+
+## Research basis
+
+The humanization loop in SKILL.md step 4b rests on these writing guides:
+- [Nielsen Norman Group](https://www.nngroup.com/articles/concise-scannable-and-objective-how-to-write-for-the-web/) supports concise, scannable, objective writing over promotional "marketese";
+- [Buffer](https://buffer.com/resources/social-media-style-guide/) favors relatable, genuine voice, empathy, and everyday words;
+- [GOV.UK](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/tone-of-voice/right-tone/) favors specific, conversational, active, human writing;
+- [Google's people-first guidance](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) emphasizes first-hand experience and useful purpose.
+
+These are writing principles, not claims about a Threads ranking formula.

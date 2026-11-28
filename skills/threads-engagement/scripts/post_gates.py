@@ -264,6 +264,17 @@ def read_material(sf):
         return side.read_text(encoding="utf-8", errors="replace"), None
     return p.read_text(encoding="utf-8", errors="replace"), None
 
+def asset_shows(aid):
+    """(shows, None) for a usable assets.json row; (None, why) otherwise. The manifest's own copy is never trusted."""
+    import media as MD
+    rows, why = MD.load(PROJECT)
+    if rows is None: return None, why
+    row = next((r for r in rows if r.get("id") == aid), None)
+    if not row: return None, f"asset {aid} is not in assets.json"
+    probs = MD.row_problems(row, PROJECT)
+    if probs: return None, f"asset {aid}: {'; '.join(probs)}"
+    return row["shows"], None
+
 # ---------------------------------------------------------------- tones (who is speaking)
 TONE_KEYS = {"self_marker", "feature_bullet", "emoji_position", "palette", "emoji_max", "emoji_min", "exclaim_max", "question_max", "allcaps_words_max", "address", "address_banned",
              "pronoun_first", "pronoun_first_banned", "teencode_banned"}
@@ -495,6 +506,13 @@ def check(m, posts, fmt_key, products=None, voice_emoji_max=None, extra_terms=()
         W.append(f"PC-PERSONA-{card['kind'].upper()}: limits from {card['source']} only. Build personas/owner.json from 30+ of the owner's posts (persona_card.py build) so the voice is theirs.")
 
     full = "\n".join(posts); lang = m.get("lang", "en")
+    # an attached asset's "shows" line is the owner's words too (assets.json, re-checked here)
+    if (m.get("media") or {}).get("asset"):
+        shows, why = asset_shows(m["media"]["asset"])
+        if why: err("MEDIA-ASSET", why)
+        else: ground = f"{ground}\n{shows}"
+    if FC is not None and FC.is_ask(src):
+        E += [f"PC-ASK-NOCLAIM: {x}" for x in FC.ask_errors(posts, lang, ground)]
     # ---- grounding
     sv = num_values(ground)
     for raw, vals in ([] if no_side else post_numbers(posts, (fmt_key or "").split("/")[0])):

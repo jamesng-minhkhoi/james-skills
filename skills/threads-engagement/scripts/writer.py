@@ -22,6 +22,9 @@ Owner-only commands (an agent never runs these): material add|adopt|retire, appr
   writer.py approve drafts/<id>.json | drafts/<week>-replies.json      a PASS only; writes approved/ and history.jsonl
 Anyone:
   writer.py material list | verify
+  writer.py setup [--product exampleapp]                              read-only: what the project still needs (writes nothing)
+  writer.py media drafts/<id>.json | --week-of 2026-12-01             attach an image (material, assets.json) or print a capture list
+  writer.py media drafts/<id>.json --caption "..."                    a screenshot-plate caption, gated like post text
   writer.py plan --week-of 2026-12-01 --product exampleapp [--posts 5]   rerun after new material: fills the empty slots
   writer.py slot --date 2026-11-29 --product exampleapp [--file material/x] [--type T] [--time HH:MM]   one post on one day
   writer.py brief drafts/<id>.json [--model <id>] [--fresh]           writes briefs/<id>.md, or reuses approved text
@@ -42,6 +45,7 @@ sys.path.insert(0, str(HERE))
 import post_check as PC  # noqa: E402
 import post_gates as G   # noqa: E402
 import render_copy as RC  # noqa: E402  format slots: template + slot values -> posts
+import media as MD        # noqa: E402  the owner's asset library (assets.json)
 
 KIND_TYPES = {k: v for k, v in G.TYPES["kind_types"].items() if k != "_doc"}
 TEXTURE = set(G.TYPES["groups"]["texture"])
@@ -74,6 +78,9 @@ def material_add(src=None, text=None, kind=None, date=None, type_hint=None, abou
     except ValueError: return blocked("--date must be YYYY-MM-DD: the day it happened")
     if type_hint and type_hint not in G.TYPES["types"]: return blocked(f"--type must be one of {list(G.TYPES['types'])}")
     if (src is None) == (text is None): return blocked("give a file or --text, not both")
+    if kind == "ask":
+        q = text if text is not None else (Path(src).read_text(encoding="utf-8", errors="replace") if Path(src).suffix.lower() in {".md", ".txt"} else "")
+        if q.count("?") + q.count("？") != 1: return blocked("an ask is one question, with exactly one '?': log each question on its own")
     broken = chain_broken()
     if broken: return blocked(broken)
     G.MATERIAL.mkdir(parents=True, exist_ok=True)
@@ -234,8 +241,8 @@ def make_manifest(e, t, day, minute, plan, product, prod, topic=None, tpl=None, 
         med = media_for(fmt[0], fmt[1], e)
         if med: m["media"] = med
     if topic: m["topic"] = topic
-    if not e: m["plan"]["collect"] = (f"a {'/'.join(sorted(TEXTURE - {'origin'}))} moment from the owner (note, photo, message) "
-                                      f"dated on or before {plan.get('week_of') or day}")
+    if not e: m["plan"]["collect"] = (f"a {'/'.join(sorted(TEXTURE - {'origin'}))} moment from the owner (note, photo, message), "
+                                      f"or a question they want to ask (kind ask), dated on or before {plan.get('week_of') or day}")
     return m
 
 def unique_id(m, drafts_dir, taken):
@@ -371,6 +378,18 @@ def media_for(f, sub, e):
     if F.get("media", {}).get("proof_required") and proof: med["proof"] = proof[:200]  # the owner's sidecar: what the screenshot shows
     return med
 
+ASK_CAP = G.TYPES["ask"]["max_per_week"]
+
+def cap_asks(avail, already=0):
+    """Keep at most ASK_CAP ask files a week (freshest first); the rest stay free for later weeks."""
+    out, n = [], already
+    for e in avail:
+        if e["kind"] == "ask":
+            if n >= ASK_CAP: continue
+            n += 1
+        out.append(e)
+    return out
+
 def plan_week(cfg, week_of, product, n=None, drafts_dir="drafts", history_path=None, weights=None, write=True):
     """New week: plan n slots. Week already planned: keep slots that have material, fill empty ones with new material."""
     prod, why = product_or_block(cfg, product)
@@ -392,7 +411,8 @@ def plan_week(cfg, week_of, product, n=None, drafts_dir="drafts", history_path=N
     if existing:
         kept = [(f, m) for f, m in existing if m.get("source_file")]
         empty = [(f, m) for f, m in existing if not m.get("source_file")]
-        fills = pick_types(avail, len(empty), W, S["max_pitch"], prior=[m["type"] for _, m in kept], ok=prod["_voice"])
+        fills = pick_types(cap_asks(avail, sum(G.FC.is_ask(m.get("source")) for _, m in kept)), len(empty), W, S["max_pitch"],
+                           prior=[m["type"] for _, m in kept], ok=prod["_voice"])
         ms = [m for _, m in kept]
         for (f, old), (e, t) in zip(empty, fills):
             mm = old["time"].split(":"); new = make_manifest(e, t, old["date"], int(mm[0]) * 60 + int(mm[1]), dict(old["plan"]), product, prod, old.get("topic"), tpl)
@@ -407,7 +427,7 @@ def plan_week(cfg, week_of, product, n=None, drafts_dir="drafts", history_path=N
     else:
         n = n or S["posts_per_week"]
         if n > 7 - max(1, S["rest_days"]): return blocked(f"{n} posts leaves fewer than {max(1, S['rest_days'])} rest days"), []
-        chosen = pick_types(avail, n, W, S["max_pitch"], ok=prod["_voice"])
+        chosen = pick_types(cap_asks(avail), n, W, S["max_pitch"], ok=prod["_voice"])
         days = sorted(sorted(range(7), key=lambda d: h_int(seed, "day", d))[:n])
         slots = list(chosen) + [(None, None)] * (n - len(chosen))
         for i in range(1, len(slots)):  # no two pitch posts in a row
@@ -547,8 +567,18 @@ def compile_brief(m, cfg, history):
     if weak: return None, f"PC-SOURCE: {weak}. Ask the owner; the slot says what to collect: {m.get('plan', {}).get('collect', '')}"
     ground, why = G.read_material(m.get("source_file"))
     if why: return None, f"PC-SOURCE-FILE: {why}"
+    img, numground = [], ground or ""
+    if (m.get("media") or {}).get("asset"):
+        shows, why = G.asset_shows(m["media"]["asset"])
+        if why: return None, f"MEDIA-ASSET: {why}. Rerun writer.py media"
+        img = ["", f"## Image shown with the post ({m['media']['file']})", f"- it shows: {shows}",
+               "- the post may point at it; use a number only if it is stated here or in the material"]
+        numground = f"{numground}\n{shows}"
+    if G.FC.is_ask(m.get("source")):
+        img += ["", "## Ask post", "- the owner's question is the whole post: ask exactly that one question, in your words",
+                "- tell no event, quote nobody, and add no number or claim the question doesn't have"]
     T = G.TYPES["types"][m["type"]]
-    nums = sorted({raw for raw, v in G.post_numbers([G.FC.SOURCE_DATE.sub(" ", ground or "")], None) if v}, key=lambda x: (len(x), x))
+    nums = sorted({raw for raw, v in G.post_numbers([G.FC.SOURCE_DATE.sub(" ", numground)], None) if v}, key=lambda x: (len(x), x))
     week0 = (m.get("plan") or {}).get("week_of") or m["date"]
     d0 = dt.date.fromisoformat(week0)
     openers = sorted({h["opener"] for h in history if h.get("opener") and not h.get("reply") and h["id"] != m["id"]
@@ -582,6 +612,7 @@ def compile_brief(m, cfg, history):
         f"- rules: {tone_line(tone, m['lang'], tone['limits'].get('emoji_min', 0) if m.get('format') else 0)}", f"- typical length: about {typical} chars" if typical else "- typical length: short",
         *fl,
         "", f"## Material ({m['source_file']}, verbatim)", (ground or f"(an image with no owner note: use no numbers) {m['source']}").strip(),
+        *img,
         "", f"## Numbers you may use: {', '.join(nums) if nums else 'none (write no numbers)'}",
         f"## Openers already used (do not start with these): {'; '.join(openers) if openers else 'none'}",
         "", "## House rules", "- no hashtags, no em or en dashes, no ' - ' separators, no hype emoji, no 'excited to share' phrasing",
@@ -720,6 +751,153 @@ def cmd_check(cfg, history, drafts_dir, draft=None, week_of=None):
     if not ms: return blocked(f"no post manifests dated {week_of} to +6 days in {drafts_dir}: run 'writer.py plan' first")
     return PC.cmd_week(ms, cfg, history, reps)
 
+# ---------------------------------------------------------------- 5b. media: an image for every post, or what to capture
+def fmt_kinds(m):
+    """The format's own media kinds ([] = the format carries no media), or None for a plain post."""
+    if not m.get("format"): return None
+    F = G.FORMATS[m["format"]]
+    return F["subtypes"][m["subtype"]].get("media", []) if m.get("subtype") else (F.get("media") or {}).get("kinds", [])
+
+def material_kind(sf):
+    """The asset kind of a logged image or video: from the owner's ledger kind, else the file type."""
+    p = Path(sf); e, _ = G.ledger_entry(G.BASE_DIR / p) if sf else (None, None)
+    k = (e or {}).get("kind")
+    if p.suffix.lower() in {".mp4", ".mov"} or k in ("video", "recording"): return "video"
+    return "photo" if k == "photo" else "screenshot"
+
+def media_one(path, cfg, drafts_dir, history_path, caption=None):
+    path = Path(path); m = load_json(path)
+    if isinstance(m, list) or "target" in m: return blocked(f"{path.name} holds replies; images go on posts")
+    S = cfg.get("media") or {}
+    med = m.get("media") or {}
+    if caption is not None:
+        if med.get("recipe") != "screenshot-plate": return blocked(f"{m['id']}: --caption is for a screenshot-plate image; this post has none")
+        trial = dict(m, media=dict(med, caption=caption))
+        E = PC.caption_errors(trial, cfg)
+        if E:
+            for x in E: print(f"FAIL     {x}")
+            print(f"FAIL     {m['id']}: caption not saved; rewrite it"); return 1
+        save_json(path, trial)
+        print(f"caption  saved on {m['id']}")
+        print(f"render   python3 <skill>/scripts/render_image.py --from-copy {path.parent.name}/{path.name}  (then open the PNG and look at it)"); return 0
+    if m.get("posts"):
+        if m.get("media_step"): print(f"media    already ran on {m['id']} ({m['media_step'].get('result')}); nothing to do"); return 0
+        return blocked(f"{m['id']}: already picked. The image goes into the brief, so the media step runs before brief")
+    if G.source_weak(m.get("source")):
+        print(f"image    none yet: {m['id']} has no material (collect it first: {(m.get('plan') or {}).get('collect', 'a moment from the owner')})"); return 2
+    fk = fmt_kinds(m); ask = G.FC.is_ask(m.get("source"))
+    pol = G.TYPES["media_policy"].get(m["type"], {})
+    def done(result, line, code=0, **kw):
+        m["media_step"] = dict(result=result, **kw)
+        if m.pop("brief_sha", None): line += "\n         the brief changed: rerun writer.py brief"
+        save_json(path, m); print(line); return code
+    if med.get("render"):
+        return done("rendered", f"image    rendered after the pick: render_image.py --from-copy {path.parent.name}/{path.name} (then open the PNG)")
+    if str(med.get("file", "")).startswith("material/"):
+        return done("material", f"image    {med['file']}  (the owner's own material; open it before handing over)")
+    sf, skipped = m.get("source_file") or "", []
+    if Path(sf).suffix.lower() in IMAGE_EXT:
+        k = material_kind(sf)
+        if k in MD.kinds_for(m["type"], fk):
+            mk = next((x for x in fk if k in MD.FORMAT_KIND.get(x, {x})), k) if fk else k
+            m["media"] = dict(med, kind=mk, file=sf)
+            return done("material", f"image    {sf}  (the owner's own material; open it before handing over)")
+        skipped.append(("material", f"the material is a {k}; a {m['type']} post takes {'/'.join(sorted(MD.kinds_for(m['type'], fk)))}"))
+    rows, why = MD.load(G.PROJECT)
+    if rows is None: return blocked(why)
+    ground = (G.read_material(sf)[0] or "") if sf else ""
+    recent = MD.recent_assets(drafts_dir, history_path, m["date"], S.get("reuse_days", MD.REUSE_DAYS), m["id"])
+    mm = dict(m, _fmt_kinds=fk, _ask=ask)
+    row, sk = MD.choose(rows, mm, ground, G.PROJECT, cfg, recent)
+    skipped += sk
+    if row:
+        mk = next((x for x in fk if row["kind"] in MD.FORMAT_KIND.get(x, {x})), row["kind"]) if fk else row["kind"]
+        new = {"kind": mk, "file": row["path"], "asset": row["id"]}
+        if row["kind"] == "screenshot" and not m.get("format") and S.get("screenshot_recipe") == "screenshot-plate": new["recipe"] = "screenshot-plate"
+        m["media"] = new
+        line = (f"image    {row['path']}  (asset {row['id']}: shows \"{row['shows']}\")\n"
+                f"look     open {row['path']} and check it shows that. If it doesn't, stop: the owner fixes the row in assets.json")
+        if new.get("recipe"):
+            line += (f"\ncaption  after the pick: writer.py media {path.parent.name}/{path.name} --caption \"<{PC.CAPTION_MAX} chars or fewer, "
+                     f"in {m['lang']}, from the material>\", then render_image.py --from-copy")
+        return done("asset", line)
+    if not rows: skipped.append(("assets.json", "none in this project"))
+    if pol.get("default") != "wanted" or ask or fk == []:
+        why = "an ask post" if ask else ("this format carries no media" if fk == [] else f"optional for {m['type']} posts")
+        return done("none", f"image    none ({why}); no asset fits" + "".join(f"\n         skipped {i}: {w}" for i, w in skipped))
+    cl = MD.capture_list(mm, fk, skipped)
+    return done("capture", "capture  " + "\n         ".join(cl), 2, checklist=cl)
+
+def cmd_media(cfg, drafts_dir, history_path, draft=None, week_of=None, caption=None):
+    if draft: return media_one(draft, cfg, drafts_dir, history_path, caption)
+    if caption is not None: return blocked("--caption goes with one draft file")
+    files = [f for f in sorted(Path(drafts_dir).glob("*.json")) if not f.name.endswith((".candidates.json", "-replies.json"))
+             and (load_json(f).get("date") or "") and 0 <= (dt.date.fromisoformat(load_json(f)["date"]) - dt.date.fromisoformat(week_of)).days < 7]
+    if not files: return blocked(f"no post manifests dated {week_of} to +6 days in {drafts_dir}: run 'writer.py plan' first")
+    worst = 0
+    for f in files:
+        print(f"== {f.name}"); code = media_one(f, cfg, drafts_dir, history_path); worst = max(worst, code)
+    return worst
+
+# ---------------------------------------------------------------- 5c. setup: what a project still needs (read-only)
+def cmd_setup(cfg, product=None):
+    P = G.PROJECT; starter = (HERE.parent / "examples" / "starter-vi").as_posix()
+    if not (P / "threads.json").exists():
+        print("setup    no threads.json here, so this is not a writer project")
+        print("formats: NOT_RUN (no writer project)")
+        print("media: NOT_RUN (no writer project)")
+        print("TODO     the owner sets the project up (references/media.md, 'Set up a new project'):")
+        for i, x in enumerate([f"copy {starter}/threads.example.json to threads.json and fill in products, tones and bans",
+                               f"copy {starter}/templates.example.json to templates.json if the product lists formats",
+                               "save kit/<product>/icon-1024.png if the product lists F1",
+                               f"write assets.json (shape: {starter}/assets.example.json; or media.py convert from an existing manifest)",
+                               "log this week's material: writer.py material add <file> --kind note --date YYYY-MM-DD"], 1): print(f"  {i}. {x}")
+        print("SETUP: NOT_READY"); return 2
+    prods = [k for k, v in (cfg.get("products") or {}).items() if isinstance(v, dict)]
+    product = product or (prods[0] if len(prods) == 1 else None)
+    if not product: return blocked(f"threads.json lists {prods or 'no products'}: pass --product")
+    prod, why = product_or_block(cfg, product)
+    if why: print(f"TODO     {why}"); print("SETUP: NOT_READY"); return 2
+    todo = []
+    print(f"ok       product {product} ({prod['lang']}), tones {', '.join(prod.get('voices') or [prod.get('default_voice') or '?'])}")
+    tex = [t for t in G.TYPES["groups"]["texture"] if t in prod["_voice"]]
+    if not tex: todo.append(no_type_why(prod, product, "texture posts"))
+    listed = prod.get("formats") or []
+    if not listed: print("formats: NOT_RUN (the product lists no formats; every post is a plain post)")
+    else:
+        tpl, miss = templates(), []
+        if not tpl: miss.append("templates.json is missing")
+        for x in listed:
+            f, _, sub = x.partition("/")
+            if f not in G.FORMATS: miss.append(f"{x}: unknown format"); continue
+            vs = [v for v in dict.fromkeys(list(prod.get("voices") or []) + [prod.get("default_voice")]) if v in G.FORMATS[f]["voices"]]
+            if not vs: miss.append(f"{x}: no tone of {product} is specified for {f} ({G.FORMATS[f]['voices']})"); continue
+            T = [((tpl.get(f) or {}).get(v) or {}).get(prod["lang"]) for v in vs]
+            if tpl and not any(t and (not sub or sub in t) for t in T): miss.append(f"{x}: templates.json has no {x} for {'/'.join(vs)} in {prod['lang']}")
+            if G.FORMATS[f].get("topic") == "required" and not prod.get("topics"): miss.append(f"{x}: needs products.{product}.topics")
+            if f == "F1" and not (P / "kit" / product / "icon-1024.png").exists(): miss.append(f"F1: save kit/{product}/icon-1024.png (the product's own icon)")
+        print(f"formats: {'READY ' + ', '.join(listed) if not miss else 'BLOCKED'}")
+        for x in miss: print(f"TODO     {x}")
+        todo += miss
+    rows, why = MD.load(P)
+    if rows is None: todo.append(why); print(f"media: BLOCKED ({why})")
+    elif not rows: todo.append("assets.json"); print("media: NOT_RUN (no assets.json: every post needs its own image as material, or a capture)")
+    else:
+        use = [r for r in rows if not MD.row_problems(r, P)]
+        unk = [r.get("id") for r in rows if any(r.get(k) == MD.UNKNOWN for k in MD.FIELDS)]
+        other = [r.get("id") for r in rows if MD.row_problems(r, P) and r.get("id") not in unk]
+        kinds = ", ".join(f"{sum(r['kind'] == k for r in use)} {k}" for k in sorted({r["kind"] for r in use}))
+        print(f"media: {'READY' if use else 'BLOCKED'} ({len(use)} usable{': ' + kinds if kinds else ''})")
+        if unk: print(f"note     UNKNOWN fields, skipped until the owner fills them: {', '.join(map(str, unk))}")
+        if other: print(f"note     never usable or broken (media.py verify says why): {', '.join(map(str, other))}")
+        if not use: todo.append("no usable asset row")
+    lr = G.ledger_read()[0] if (G.MATERIAL / G.LEDGER_NAME).exists() else []
+    if lr is None: todo.append("the material ledger is broken (writer.py material verify)"); print("TODO     material ledger broken")
+    elif not lr: todo.append("material"); print("TODO     no material logged yet: the owner runs writer.py material add ...")
+    else: print(f"ok       material: {len([e for e in lr if not e.get('sidecar_of')])} file(s) logged")
+    print(f"SETUP: {'READY' if not todo else f'NOT_READY ({len(todo)} to do)'}")
+    return 0 if not todo else 2
+
 # ---------------------------------------------------------------- 6. approve (owner only) + cache
 def approve_replies(path, rows, cfg, history, history_path):
     drafted = [r for r in rows if str(r.get("text", "")).strip()]
@@ -754,6 +932,7 @@ def cmd_approve(path, cfg, history, history_path):
     if m["id"] not in seen:
         rec = ({"id": m["id"], "date": m["date"], "kind": "reply", "text": m["text"], "target": m["target"]} if reply else
                {"id": m["id"], "date": m["date"], "kind": "post", "type": m["type"], "voice": m["voice"], "product": m.get("product"),
+                "asset": (m.get("media") or {}).get("asset"),
                 "source_file": m.get("source_file"), "posts": m["posts"], "brief_sha": m["brief_sha"]})
         with Path(history_path).open("a", encoding="utf-8") as fh: fh.write(json.dumps(dict(rec, status="approved"), ensure_ascii=False) + "\n")
     print(f"APPROVED {m['id']}  (recorded in {Path(history_path).name}; posting is still a separate, explicit step)"); return 0
@@ -1087,10 +1266,131 @@ def self_test():
         ok(rv == {"cozy-maker"}, "plan: week replies take a conversational tone, never a pitch-only one", str(rv))
         vi = {"products": {"p": {"lang": "vi", "voices": ["quiet-builder", "dev-receipt"]}}}
         ok(reply_voice(vi, vi["products"]["p"]) == "dev-receipt", "replies take a tone that has the product's language", reply_voice(vi, vi["products"]["p"]))
+        try: media_tests(ok, tmps, project)
+        except Exception as e:  # a crash in the new cases is a red case, not a broken run
+            import traceback; ok(False, "setup / media / ask / starter cases ran", traceback.format_exc()[-600:])
     finally:
         G.configure()
         for t in tmps: shutil.rmtree(t, ignore_errors=True)
     print("writer self-test", "ok" if not bad else "FAILED"); return 1 if bad else 0
+
+def media_tests(ok, tmps, project):
+    """setup, the media step, ask material and the starter kit, run through the documented commands."""
+    STARTER = HERE.parent / "examples" / "starter-vi"
+    t0 = Path(tempfile.mkdtemp(prefix="writer-setup-")); tmps.append(t0)
+    c, o = cli(t0, "setup")
+    ok(c == 2 and "formats: NOT_RUN (no writer project)" in o and "starter-vi" in o and not list(t0.iterdir()),
+       "setup: no threads.json -> 'formats: NOT_RUN (no writer project)', the checklist, and no file written", o)
+    # the media step on the fixture week
+    tm = project(); tmps.append(tm)
+    shot = tm / "assets" / "login.png"; shot.parent.mkdir(); shot.write_bytes(b"\x89PNG login screen")
+    (tm / "assets" / "login-copy.png").write_bytes(shot.read_bytes()); (tm / "assets" / "mock.png").write_bytes(b"\x89PNG mock"); (tm / "assets" / "stock.jpg").write_bytes(b"JFIF stock photo")
+    rows = [{"id": "SC1", "path": "assets/login.png", "kind": "screenshot", "capture": "real", "rights": "owned", "lang": "en", "proof": None,
+             "shows": "the login screen App Review rejected in build 1.3", "tags": ["review"], "sha256": G.file_sha(shot)},
+            {"id": "SC2", "path": "assets/login-copy.png", "kind": "screenshot", "capture": "real", "rights": "owned", "lang": "en", "proof": None,
+             "shows": "the sign-in screen next to the streak banner", "tags": ["streak"], "sha256": G.file_sha(shot)},
+            {"id": "MK1", "path": "assets/mock.png", "kind": "screenshot", "capture": "mock", "rights": "owned", "lang": "en", "proof": None,
+             "shows": "a login screen mock from App Review week", "tags": ["review"], "sha256": G.file_sha(tm / "assets" / "mock.png")},
+            {"id": "PH1", "path": "assets/stock.jpg", "kind": "photo", "capture": "real", "rights": "stock", "lang": "none", "proof": None,
+             "shows": "a stock photo of coffee spilled on a keyboard", "tags": ["coffee"], "sha256": G.file_sha(tm / "assets" / "stock.jpg")}]
+    (tm / "assets.json").write_text(json.dumps({"assets": rows}), encoding="utf-8")
+    cfg = dict(FIX_CFG, media={"screenshot_recipe": "screenshot-plate"}); (tm / "threads.json").write_text(json.dumps(cfg), encoding="utf-8")
+    cli(tm, "plan", "--week-of", "2026-12-01", "--product", "exampleapp")
+    slot = lambda t: next((tm / "drafts").glob(f"*-{t}.json"))
+    c, o = cli(tm, "media", f"drafts/{slot('struggle').name}")
+    sm = load_json(slot("struggle"))
+    ok(c == 0 and "image" in o and "assets/login.png" in o and "open" in o and (sm.get("media") or {}).get("asset") == "SC1",
+       "media: a struggle post gets the matching screenshot from assets.json, and the agent is told to open it", o)
+    ok((sm.get("media") or {}).get("recipe") == "screenshot-plate" and "--caption" in o, "media: screenshot_recipe puts the screenshot on a plate and asks for a caption", o)
+    c, o = cli(tm, "media", f"drafts/{slot('community').name}")
+    ok(c == 2 and "capture" in o and "SC1" in o and "MK1" in o and "SC2: the same file as SC1" in o,
+       "media: the same asset (or the same bytes under another id) is not reused inside the window, mocks never: capture list with reasons", o)
+    c, o = cli(tm, "media", f"drafts/{slot('life').name}")
+    ok(c == 2 and "capture" in o and "PH1" in o and "stock" in o, "media: a stock photo never goes on a life post: capture list", o)
+    c, o = cli(tm, "media", f"drafts/{slot('proof').name}")
+    ok(c == 0 and "material/" in o and ".png" in o, "media: a post whose material is the owner's image uses that image", o)
+    c, o = cli(tm, "brief", f"drafts/{slot('struggle').name}")
+    bt = (tm / "briefs" / f"{load_json(slot('struggle'))['id']}.md").read_text(encoding="utf-8")
+    ok(c == 0 and "## Image" in bt and "App Review rejected in build 1.3" in bt, "brief: the attached image's shows line goes into the brief", bt[-500:])
+    c, o = cli(tm, "media", f"drafts/{slot('struggle').name}", "--caption", "build 1.3, rejected for this — again")
+    ok(c == 1 and "MEDIA-CAPTION" in o and "caption" not in (load_json(slot("struggle")).get("media") or {}), "media --caption: a caption that fails a gate is not saved", o)
+    c, o = cli(tm, "media", f"drafts/{slot('struggle').name}", "--caption", "the login screen from build 1.3")
+    ok(c == 0 and load_json(slot("struggle"))["media"].get("caption") == "the login screen from build 1.3" and "render_image.py --from-copy" in o,
+       "media --caption: a passing caption is saved and the render command printed", o)
+    m = load_json(slot("craft")) if list((tm / "drafts").glob("*-craft.json")) else dict(load_json(slot("community")), id="x-picked")
+    m = {k: v for k, v in m.items() if k != "media_step"}
+    pk = tm / "drafts" / "x-picked.json"; save_json(pk, dict(m, id="x-picked", posts=["done"], brief_sha="abc"))
+    c, o = cli(tm, "media", "drafts/x-picked.json")
+    ok(c == 2 and "brief" in o, "media after a pick, with no media step before it, is BLOCKED: the image changes the brief", o)
+    save_json(pk, dict(load_json(pk), media_step={"result": "asset"}))
+    c, o = cli(tm, "media", "drafts/x-picked.json")
+    ok(c == 0 and "already ran" in o and "BLOCKED" not in o, "media rerun on a picked post whose step already ran: 'already ran', nothing to delete", o)
+    save_json(pk, dict(m, id="x-picked", source="", source_file=None)); c, o = cli(tm, "media", "drafts/x-picked.json")
+    ok(c == 2 and "no material" in o and "capture" not in o, "media on an empty slot: collect the material first, no capture list", o); pk.unlink()
+    # ask material: the owner's own question becomes one community slot a week
+    ta = project(); tmps.append(ta)
+    quiet(material_add, text="how do you keep a habit going on weekends?", kind="ask", date="2026-11-27")
+    quiet(material_add, text="what do you do when a streak breaks on a trip?", kind="ask", date="2026-11-28")
+    c, o = cli(ta, "plan", "--week-of", "2026-12-01", "--product", "exampleapp", "--posts", "5")
+    asks = [load_json(f) for f in (ta / "drafts").glob("*.json") if not f.name.endswith("replies.json") and load_json(f).get("source", "").startswith("ask ")]
+    ok(len(asks) == 1 and asks[0]["type"] == "community", "plan: an owner-logged ask becomes a community slot, at most one a week", o)
+    code, o = quiet(material_add, text="what do you do on weekends? and on trips?", kind="ask", date="2026-11-29")
+    ok(code == 2 and "one question" in o, "material add --kind ask: two questions are refused (one question per ask)", o)
+    af = next(f for f in (ta / "drafts").glob("*.json") if not f.name.endswith("replies.json") and load_json(f).get("source", "").startswith("ask "))
+    cli(ta, "brief", f"drafts/{af.name}", "--model", "fixture")
+    bt = (ta / "briefs" / f"{af.stem}.md").read_text(encoding="utf-8")
+    ok("## Ask post" in bt and "exactly that one question" in bt, "brief: an ask slot's brief carries the ask rules", bt[-600:])
+    # the starter kit, saved by the owner as threads.json and templates.json
+    tS = Path(tempfile.mkdtemp(prefix="writer-starter-")); tmps.append(tS)
+    shutil.copyfile(STARTER / "threads.example.json", tS / "threads.json"); shutil.copyfile(STARTER / "templates.example.json", tS / "templates.json")
+    c, o = cli(tS, "setup", "--product", "exampleapp")
+    ok(c == 2 and "kit/exampleapp/icon-1024.png" in o and "media: NOT_RUN (no assets.json" in o and "SETUP: NOT_READY" in o,
+       "setup on the starter: names the icon, assets.json and material the owner still adds", o)
+    (tS / "kit" / "exampleapp").mkdir(parents=True); (tS / "kit" / "exampleapp" / "icon-1024.png").write_bytes(b"\x89PNG icon")
+    ex = load_json(STARTER / "assets.example.json")
+    for r in ex["assets"]:
+        f = tS / r["path"]; f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(("fixture " + r["id"]).encode())
+        if r.get("sha256") not in (None, "UNKNOWN"): r["sha256"] = G.file_sha(f)
+    save_json(tS / "assets.json", ex)
+    G.configure(tS, tS / "material")
+    for kind, date, typ, text in [("note", "2026-11-27", "life", "sáng nay mình quên tưới cây lần thứ ba trong tuần"),
+                                  ("email", "2026-11-25", None, "App Review từ chối bản 1.4 vì màn hình đăng nhập"),
+                                  ("ask", "2026-11-24", None, "mọi người giữ thói quen vào cuối tuần kiểu gì?"),
+                                  ("decision", "2026-11-23", "craft", "mình chuyển biểu đồ chuỗi ngày lên đầu màn hình thống kê")]:
+        quiet(material_add, text=text, kind=kind, date=date, type_hint=typ)
+    c, o = cli(tS, "setup", "--product", "exampleapp")
+    ok(c == 0 and "SETUP: READY" in o and "media: READY" in o and "UNKNOWN" in o, "setup on the completed starter: READY, and the UNKNOWN example row is named", o)
+    c, o = cli(tS, "plan", "--week-of", "2026-12-01", "--product", "exampleapp", "--posts", "4")
+    ok(c == 0 and "BLOCKED" not in o, "starter: the week plans in Vietnamese with the starter tones", o)
+    c, o = cli(tS, "media", "--week-of", "2026-12-01")
+    ok("BLOCKED" not in o and o.count("image") + o.count("capture") >= 4, "starter: every slot gets an image line or a capture list", o)
+    lf = next((tS / "drafts").glob("*-life.json"))
+    cli(tS, "brief", f"drafts/{lf.name}", "--model", "fixture")
+    save_json(lf.with_name(lf.stem + ".candidates.json"), {"brief_sha": load_json(lf)["brief_sha"], "model": "fixture",
+              "candidates": [["quên tưới cây lần thứ ba trong tuần rồi"], ["sáng nay lại quên tưới cây, lần thứ ba trong tuần"]]})
+    c, o = cli(tS, "pick", f"drafts/{lf.name}")
+    ok(c == 0 and "PICKED" in o, "starter: a Vietnamese life post picks a PASS through the starter config", o)
+    # every variant of every starter template renders and passes the format gates
+    stpl, scfg = load_json(STARTER / "templates.example.json"), load_json(STARTER / "threads.example.json")
+    SL = {"F1": {"audience": "người hay quên uống nước", "items": [{"name": n, "does": "đánh dấu một lần mỗi ngày"} for n in ("Sipwell", "Tidewater", "Glassful")],
+                 "mine": {"name": "Exampleapp", "does": "đánh dấu từ màn hình khoá"}},
+          "F2": {"line": "12 người giữ chuỗi 7 ngày tuần này", "ask": "mọi người đo chuỗi ngày kiểu gì?"},
+          "F4": {"problem": "app bị từ chối vì màn hình đăng nhập", "tried": "thêm tài khoản demo", "question": "mọi người xử lý kiểu gì?"},
+          "F5/origin": {"product": "Exampleapp", "problem": "mình hay bỏ thói quen vào cuối tuần", "detail": "nên làm một app chỉ để đánh dấu mỗi tối"},
+          "F5/milestone": {"product": "Exampleapp", "number": "100 người dùng", "detail": "đa số mở app buổi tối"}}
+    MK = {"F1": {"kind": "image"}, "F2": {"kind": "screenshot", "proof": "P1"}, "F4": {}, "F5/origin": {"kind": "photos"}, "F5/milestone": {"kind": "screenshot"}}
+    bad_t, seen = [], set()
+    for x in scfg["products"]["exampleapp"]["formats"]:
+        f, _, sub = x.partition("/")
+        for i in range(40):
+            mm = RC.render({"id": f"st{i}", "product": "exampleapp", "format": f, "subtype": sub or None, "slots": json.loads(json.dumps(SL[x])), "media": MK[x], "topic": scfg["products"]["exampleapp"]["topics"][0]}, stpl, scfg)
+            if mm["template"] in seen: continue
+            seen.add(mm["template"])
+            fe = G.format_errors(mm, mm["posts"], G.resolve_tone(mm["voice"], scfg.get("tones")), mm["voice"], mm["lang"])[0]
+            if fe: bad_t.append((mm["template"], fe))
+    nvar = sum(len(v) if isinstance(v, list) else 0 for F in stpl.values() if isinstance(F, dict) for T in F.values() for L in T.values() for k, v in L.items() if k in ("post1",) or k in ("origin", "milestone"))
+    ok(not bad_t and len(seen) == nvar, f"starter templates: all {nvar} variants render and pass FMT ({len(seen)} seen)", bad_t)
+    G.configure()
 
 # ---------------------------------------------------------------- 8. writer regression (live part is user-run)
 def regress(agent_cmd=None, show=False, model="agent", timeout=600):
@@ -1150,6 +1450,8 @@ def main():
     ck = P(sub, "check"); ck.add_argument("draft", nargs="?"); ck.add_argument("--week-of")
     apv = P(sub, "approve"); apv.add_argument("draft")
     wt = P(sub, "weights"); wt.add_argument("--ledger", required=True)
+    su = P(sub, "setup"); su.add_argument("--product")
+    me = P(sub, "media"); me.add_argument("draft", nargs="?"); me.add_argument("--week-of"); me.add_argument("--caption")
     rg = P(sub, "regress"); rg.add_argument("--agent-cmd"); rg.add_argument("--show", action="store_true"); rg.add_argument("--model", default="agent")
     x = ap.parse_args()
     if x.self_test: sys.exit(self_test())
@@ -1177,6 +1479,10 @@ def main():
         if bool(x.draft) == bool(x.week_of): print("BLOCKED  give one draft file or --week-of"); sys.exit(2)
         sys.exit(cmd_check(cfg, hist, drafts, x.draft, x.week_of))
     if x.cmd == "brief": sys.exit(cmd_brief(x.draft, cfg, hist, x.model, x.fresh))
+    if x.cmd == "setup": sys.exit(cmd_setup(cfg, x.product))
+    if x.cmd == "media":
+        if bool(x.draft) == bool(x.week_of): print("BLOCKED  give one draft file or --week-of"); sys.exit(2)
+        sys.exit(cmd_media(cfg, drafts, hp, x.draft, x.week_of, x.caption))
     if x.cmd == "pick": sys.exit(cmd_pick(x.draft, cfg, hist))
     if x.cmd == "approve": sys.exit(cmd_approve(x.draft, cfg, hist, hp))
     if x.cmd == "weights": sys.exit(cmd_weights(x.ledger))

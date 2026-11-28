@@ -1,6 +1,6 @@
 ---
 name: threads-engagement
-description: Research, draft, publish, measure, and improve authentic Threads posts and replies for any project or account. Use for topic discovery, ranked-feed analysis, natural project-native or indie-builder voice, deterministic templated format posts and their icon-row images, community engagement, product promotion, launch conversations, listening experiments, performance reviews, and converting repeated feedback into evidence-backed content patterns. Threads only: not for X (→ x-engagement) or other platforms' captions (→ social-copy).
+description: Research, draft, publish, measure, and improve authentic Threads posts and replies for any project or account. Use for topic discovery, ranked-feed analysis, natural project-native or indie-builder voice, deterministic templated format posts, icon-row and screenshot-plate images, the post image library and writer project setup, community engagement, product promotion, launch conversations, listening experiments, performance reviews, and converting repeated feedback into evidence-backed content patterns. Threads only: not for X (→ x-engagement) or other platforms' captions (→ social-copy) or store screenshot sets (→ app-store-screenshots).
 ---
 
 # Threads Engagement
@@ -94,6 +94,12 @@ When the project has a `threads.json`, new posts and planned replies go
 through [writer.md](references/writer.md): code plans, briefs, gates and picks,
 and only the wording is generated. Format posts (F1–F5) and the F1 icon-row
 image follow [formats.md](references/formats.md). Editing given text stays here.
+Without a `threads.json`, run `writer.py setup`: the hand-over says
+`formats: NOT_RUN (no writer project)` and offers its setup checklist. Draft
+nothing until the owner picks: set up, or plan the week by hand with
+human-feed.md, giving each post an `image:` or `capture:` line by media.md's rules. Every writer post gets a media step
+before its brief: an image the agent opened, or a capture checklist
+([media.md](references/media.md)).
 
 ### 4. Choose a natural voice mode
 
@@ -189,14 +195,7 @@ test: temporarily delete the brand and CTA. If the remaining observation is
 not worth reading, return to the scene. When two drafts are equally accurate,
 prefer the clearer, slightly less polished one with more lived detail.
 
-Research basis: [Nielsen Norman Group](https://www.nngroup.com/articles/concise-scannable-and-objective-how-to-write-for-the-web/)
-supports concise, scannable, objective writing over promotional "marketese";
-[Buffer](https://buffer.com/resources/social-media-style-guide/) favors
-relatable, genuine voice, empathy, and everyday words; [GOV.UK](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/tone-of-voice/right-tone/)
-favors specific, conversational, active, human writing; [Google's people-first
-guidance](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)
-emphasizes first-hand experience and useful purpose. These are writing
-principles, not claims about a Threads ranking formula.
+Sources for this loop: [voice-adapters.md](references/voice-adapters.md#research-basis).
 
 ### 4a. AI-tone banned lexicon and punctuation gate
 

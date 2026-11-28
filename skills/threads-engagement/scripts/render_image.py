@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-render_image.py - deterministic image brief -> post image. Recipe built so far: F1.icon-row.
+render_image.py - deterministic image brief -> post image. Recipes: F1.icon-row, screenshot-plate.
 
 The image twin of render_copy.py. A brief (written by the owner, by a model, or derived from
 an F1 copy brief with --from-copy) names real inputs: icon files, a background plate, and
@@ -25,6 +25,13 @@ Layout (fractions of the canvas, measured from real icon-row posts): canvas 2.29
 22.45% W, icon size 36% H, icon top 21% H, label centre 66% H, semibold ~5.5% H, grey edit
 badge ~8.7% H on the icon's top-left corner, plate = heavily blurred photo darker toward the
 bottom, labels dark on light plates and white with a soft shadow on darker ones.
+
+screenshot-plate (any post whose media step attached a screenshot from assets.json, with
+threads.json media.screenshot_recipe "screenshot-plate"): canvas 4:5 (1080x1350), the same seeded
+plate, a caption of at most 2 lines above, and the owner's screenshot below it after ONE uniform
+resize (never upscaled, never cropped, framed, masked or retouched): the self-test compares the
+pasted region with a plain resize of the file, pixel for pixel. The row must be usable in
+assets.json (real capture, no UNKNOWN field, file unchanged); a mock or AI image is refused.
 """
 import argparse, hashlib, json, math, random, sys, unicodedata
 from io import BytesIO
@@ -36,6 +43,7 @@ except ImportError:  # only this script needs Pillow; the copy pipeline does not
 
 ROOT = Path.cwd()  # the project folder; main() sets it from --project
 W, H = 1600, 700                      # 2.29:1, served at 2x the observed size
+PLATE_W, PLATE_H = 1080, 1350         # screenshot-plate: 4:5 portrait
 FONT_LATIN = "/Library/Fonts/SF-Pro-Text-Semibold.otf"
 FONT_CJK = "/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc"
 FALLBACK_FONT = "/System/Library/Fonts/HelveticaNeue.ttc"
@@ -76,13 +84,41 @@ def slug(name):
     while "--" in out: out = out.replace("--", "-")
     return out.strip("-")
 
+def pick_plate(bid):
+    rng = random.Random(seed_of(bid + "|plate"))
+    plates = sorted(q for q in (ROOT / "plates").glob("*") if q.suffix.lower() in PLATE_EXT) if (ROOT / "plates").exists() else []
+    return {"photo": str(rng.choice(plates).relative_to(ROOT))} if plates else {"palette": rng.choice(PALETTES)}
+
+def asset_row(aid, sha=None):
+    """The usable assets.json row for aid (media.py rules), or BLOCKED naming why."""
+    import media as MD
+    rows, why = MD.load(ROOT)
+    if rows is None: bad(why)
+    row = next((r for r in rows if r.get("id") == aid), None) or bad(f"asset {aid} is not in assets.json")
+    probs = MD.row_problems(row, ROOT)
+    if probs: bad(f"asset {aid} can't be posted: {'; '.join(probs)}")
+    if row.get("kind") != "screenshot": bad(f"asset {aid} is a {row.get('kind')}; screenshot-plate takes a screenshot (post a photo as it is)")
+    if sha and row["sha256"] != sha: bad(f"asset {aid} changed since this image brief was written: rerun --from-copy")
+    return row
+
+def plate_brief(c, cp):
+    med = c["media"]
+    row = asset_row(med.get("asset") or bad("media has no asset id: run writer.py media on the post"))
+    cap = str(med.get("caption") or "").strip() or bad(f"no caption yet: writer.py media {cp.parent.name}/{cp.name} --caption \"...\" (gated like post text)")
+    bid = "img-" + c["id"]
+    return {"id": bid, "recipe": "screenshot-plate", "product": c.get("product"), "lang": c.get("lang"),
+            "copy_brief": str(cp.relative_to(ROOT)) if cp.is_relative_to(ROOT) else str(cp),
+            "asset": row["id"], "screenshot": row["path"], "sha256": row["sha256"], "caption": cap, "plate": pick_plate(bid)}
+
 def from_copy(copy_path):
-    """Copy brief (F1) -> image brief. Fully mechanical: no choices are left to a model."""
+    """Copy brief (F1) or post manifest with a screenshot-plate -> image brief. Fully mechanical: no choices are left to a model."""
     cp = resolve(copy_path)
     if not cp.exists(): bad(f"copy brief not found: {copy_path}")
     c = json.loads(cp.read_text(encoding="utf-8"))
+    if (c.get("media") or {}).get("recipe") == "screenshot-plate": return plate_brief(c, cp)
     if c.get("format") != "F1":
-        bad(f"format {c.get('format')} has no image recipe built yet (only F1.icon-row); give a capture checklist instead")
+        bad(f"{copy_path} has no image recipe: F1 renders an icon row, a screenshot from assets.json renders a screenshot-plate "
+            f"(writer.py media); anything else is posted as captured, or gets a capture checklist")
     product = c.get("product") or bad("copy brief has no product")
     if not (c.get("slots") or {}).get("items"): bad(f"{copy_path} has no slot values yet: run writer.py pick on it first")
     srcf = ROOT / "kit" / "_others" / "sources.json"
@@ -100,9 +136,7 @@ def from_copy(copy_path):
     icons.append({"name": c["slots"]["mine"]["name"], "file": mine_f, "mine": True})
     if missing: bad("missing inputs, ask the user for them:\n  - " + "\n  - ".join(missing))
     bid = "img-" + c["id"]
-    rng = random.Random(seed_of(bid + "|plate"))
-    plates = sorted(q for q in (ROOT / "plates").glob("*") if q.suffix.lower() in PLATE_EXT) if (ROOT / "plates").exists() else []
-    plate = {"photo": str(rng.choice(plates).relative_to(ROOT))} if plates else {"palette": rng.choice(PALETTES)}
+    plate = pick_plate(bid)
     return {"id": bid, "recipe": "F1.icon-row", "product": product,
             "copy_brief": str(cp.relative_to(ROOT)) if cp.is_relative_to(ROOT) else str(cp),
             "icons": icons, "plate": plate}
@@ -118,7 +152,7 @@ def seed_of(bid):
     return int(hashlib.sha256(bid.encode("utf-8")).hexdigest(), 16)
 
 def knobs_for(brief):
-    rng = random.Random(seed_of(brief["id"] + "|F1.icon-row"))
+    rng = random.Random(seed_of(brief["id"] + "|" + brief.get("recipe", "F1.icon-row")))
     out = {}
     for k, (lo, hi) in KNOBS.items():
         v = rng.randint(lo, hi) if isinstance(lo, int) and isinstance(hi, int) else round(rng.uniform(lo, hi), 4)
@@ -137,7 +171,7 @@ def hexrgb(h):
     h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 # ---------- plate ----------
-def plate_from_photo(path, k):
+def plate_from_photo(path, k, W=W, H=H):
     im = ImageOps.exif_transpose(Image.open(resolve(path))).convert("RGB")
     z = k["plate_zoom"]
     cw, ch = im.width / z, im.width / z * H / W
@@ -147,7 +181,7 @@ def plate_from_photo(path, k):
     im = im.crop((round(cx - cw / 2), round(cy - ch / 2), round(cx + cw / 2), round(cy + ch / 2))).resize((W, H), Image.LANCZOS)
     return im.filter(ImageFilter.GaussianBlur(k["blur"]))
 
-def plate_from_palette(colors, k, rng):
+def plate_from_palette(colors, k, rng, W=W, H=H):
     # Stand-in for a blurred photo: large soft blobs of the given colours. A real photo of
     # your own (desk, wallpaper, window) reads more natural; use "photo" when you have one.
     cols = [hexrgb(c) for c in colors]
@@ -159,6 +193,7 @@ def plate_from_palette(colors, k, rng):
     return im.filter(ImageFilter.GaussianBlur(k["blur"] * 1.6))
 
 def vignette(im, strength):
+    W, H = im.size
     m = Image.radial_gradient("L").resize((W, int(H * 1.6))).crop((0, int(H * 0.25), W, int(H * 1.25)))
     dark = Image.new("RGB", (W, H), (20, 16, 12))
     return Image.composite(dark, im, m.point(lambda v: int(v * strength)))
@@ -215,7 +250,60 @@ def validate(b):
     if not (p.get("photo") or p.get("palette")): bad("plate needs 'photo' (path) or 'palette' (2-4 hex colours)")
     if p.get("photo") and not resolve(p["photo"]).exists(): bad(f"plate photo not found: {p['photo']}")
 
+def wrap(draw, text, font, max_w):
+    lines, cur = [], ""
+    for w in text.split():
+        t = f"{cur} {w}".strip()
+        if draw.textlength(t, font=font) <= max_w or not cur: cur = t
+        else: lines.append(cur); cur = w
+    return lines + ([cur] if cur else [])
+
+def grain(im, k, rng):
+    w, h = im.size; nw, nh = w // 2, h // 2
+    g = Image.frombytes("L", (nw, nh), bytes(rng.getrandbits(8) for _ in range(nw * nh))).resize((w, h), Image.BILINEAR)
+    return Image.blend(im, Image.merge("RGB", (g, g, g)), k["grain"] / 100)
+
+def render_plate(b):
+    for f in ("id", "screenshot", "sha256", "asset", "caption", "plate"):
+        if not b.get(f): bad(f"screenshot-plate brief is missing '{f}'")
+    row = asset_row(b["asset"], b["sha256"])
+    if row["path"] != b["screenshot"]: bad(f"asset {b['asset']} is {row['path']} in assets.json, not {b['screenshot']}")
+    if hashlib.sha256(resolve(b["screenshot"]).read_bytes()).hexdigest() != b["sha256"]: bad(f"{b['screenshot']} changed since its row was written")
+    k, rng = knobs_for(b)
+    PW, PH = PLATE_W, PLATE_H
+    p = b["plate"]
+    im = plate_from_photo(p["photo"], k, PW, PH) if p.get("photo") else plate_from_palette(p["palette"], k, rng, PW, PH)
+    im = grain(vignette(im, k["vignette"]), k, rng)
+    # caption: up to 2 lines in the top band, shrinking from 54px to 40px before giving up
+    d = ImageDraw.Draw(im); margin = round(0.085 * PW); top = round(0.06 * PH)
+    for size in range(54, 39, -2):
+        f = font_for(b["caption"], size); lines = wrap(d, b["caption"], f, PW - 2 * margin)
+        if len(lines) <= 2: break
+    else: bad(f"caption doesn't fit in 2 lines on a {PW}px plate: shorten it")
+    lh = round(size * 1.3)
+    band = im.crop((0, top, PW, top + lh * len(lines))).resize((1, 1), Image.BOX).getpixel((0, 0))
+    dark_ink, light_ink = (34, 32, 30), (255, 255, 255)
+    ink = dark_ink if contrast(dark_ink, band) >= contrast(light_ink, band) else light_ink
+    for i, ln in enumerate(lines):
+        if ink == light_ink: d.text((margin, top + i * lh + 2), ln, font=f, fill=(0, 0, 0))
+        d.text((margin, top + i * lh), ln, font=f, fill=ink)
+    cap_box = [margin, top, PW - margin, top + lh * len(lines) + round(size * 0.3)]
+    # the screenshot: one uniform resize to fit the space under the caption; never upscaled
+    src = Image.open(resolve(b["screenshot"])).convert("RGB")
+    y0 = cap_box[3] + round(0.04 * PH); maxw, maxh = PW - 2 * round(0.11 * PW), PH - y0 - round(0.05 * PH)
+    s = min(maxw / src.width, maxh / src.height, 1.0)
+    w, h = max(1, round(src.width * s)), max(1, round(src.height * s))
+    x, y = (PW - w) // 2, y0 + (maxh - h) // 2
+    sh = Image.new("L", (PW, PH), 0); ImageDraw.Draw(sh).rectangle((x + 6, y + 16, x + w + 6, y + h + 22), fill=110)
+    im = Image.composite(Image.new("RGB", (PW, PH), (24, 20, 18)), im, sh.filter(ImageFilter.GaussianBlur(22)).point(lambda v: v // 2))
+    im.paste(src if (w, h) == src.size else src.resize((w, h), Image.LANCZOS), (x, y))  # last: nothing draws over it
+    meta = {"id": b["id"], "recipe": "screenshot-plate", "size": [PW, PH], "asset": b["asset"], "box": [x, y, w, h], "scale": round(s, 4),
+            "caption_box": cap_box, "caption_lines": lines, "caption_px": size, "caption_contrast": round(contrast(ink, band), 2),
+            "knobs": {kk: k[kk] for kk in ("blur", "plate_zoom", "plate_dx", "plate_dy", "vignette", "grain")}}
+    return im, meta
+
 def render(b):
+    if b.get("recipe") == "screenshot-plate": return render_plate(b)
     validate(b)
     k, rng = knobs_for(b)
     p = b["plate"]
@@ -257,9 +345,7 @@ def render(b):
     im = im.convert("RGBA"); im.alpha_composite(layer); im = im.convert("RGB")
 
     # grain: seeded luminance noise, so the plate stops looking like a vector gradient
-    nw, nh = W // 2, H // 2
-    g = Image.frombytes("L", (nw, nh), bytes(rng.getrandbits(8) for _ in range(nw * nh))).resize((W, H), Image.BILINEAR)
-    im = Image.blend(im, Image.merge("RGB", (g, g, g)), k["grain"] / 100)
+    im = grain(im, k, rng)
     meta = {"id": b["id"], "recipe": b["recipe"], "size": [W, H], "knobs": k, "label": "dark" if light_plate else "light",
             "label_contrast": round(contrast(label_fill, band), 2),
             "placeholders": sum(ic["file"].startswith("kit/_placeholder/") for ic in b["icons"])}
@@ -286,6 +372,23 @@ def fixture_project(tmp):
             "slots": {"items": [{"name": n, "does": "x"} for n in names], "mine": {"name": "Exampleapp", "does": "x"}}}
     (ROOT / "drafts" / "fx-f1.json").write_text(json.dumps(copy), encoding="utf-8")
     return ROOT / "drafts" / "fx-f1.json"
+
+def plate_fixture(root):
+    """A neutral generated phone screenshot (590x1278), its assets.json row, and a post that attaches it."""
+    shot = root / "assets" / "stats.png"; shot.parent.mkdir(parents=True, exist_ok=True)
+    im = Image.new("RGB", (590, 1278), (246, 246, 248)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 590, 120), fill=(255, 255, 255)); d.rounded_rectangle((40, 180, 550, 520), radius=28, fill=(76, 125, 255))
+    for i in range(7): d.rectangle((70 + i * 66, 460 - i * 34, 110 + i * 66, 480), fill=(255, 255, 255))
+    for j in range(5): d.rounded_rectangle((40, 580 + j * 120, 550, 670 + j * 120), radius=18, fill=(255, 255, 255))
+    im.save(shot)
+    sha = hashlib.sha256(shot.read_bytes()).hexdigest()
+    (root / "assets.json").write_text(json.dumps({"assets": [{"id": "S1", "path": "assets/stats.png", "kind": "screenshot", "capture": "real",
+        "rights": "owned", "lang": "vi", "proof": "P1", "shows": "màn hình thống kê với biểu đồ chuỗi 7 ngày", "sha256": sha}]}), encoding="utf-8")
+    post = {"id": "fx-sp", "type": "craft", "lang": "vi", "product": "exampleapp",
+            "media": {"kind": "screenshot", "file": "assets/stats.png", "asset": "S1", "recipe": "screenshot-plate",
+                      "caption": "biểu đồ chuỗi ngày giờ nằm trên đầu màn hình thống kê"}}
+    (root / "drafts" / "fx-sp.json").write_text(json.dumps(post, ensure_ascii=False), encoding="utf-8")
+    return root / "drafts" / "fx-sp.json", shot
 
 def self_test(keep=None):
     if Image is None: print("render_image self-test NOT_RUN: Pillow is not installed (pip install pillow)"); return 2
@@ -316,6 +419,34 @@ def self_test(keep=None):
         case("a copy brief with no slot values yet -> BLOCKED (pick first)", blocks(lambda: (cp.write_text(json.dumps({"id": "x", "format": "F1", "product": "exampleapp"})), from_copy(str(cp)))))
         case("non-F1 copy brief -> BLOCKED (no recipe yet)", blocks(lambda: (cp.write_text(json.dumps({"format": "F2"})), from_copy(str(cp)))))
         if keep: Path(keep).write_bytes(png_bytes(a)); print(f"   fixture PNG -> {keep}")
+        # screenshot-plate: the owner's real screenshot on a plate, with a short caption beside it
+        sp, shot = plate_fixture(ROOT)
+        try:
+            sb = from_copy(str(sp))
+            case("plate from-copy: recipe, screenshot, sha and caption come from the post and assets.json",
+                 sb.get("recipe") == "screenshot-plate" and sb.get("screenshot") == "assets/stats.png" and sb.get("caption") and sb.get("sha256"))
+            pa, pm = render(sb); pb, _ = render(sb)
+            case(f"plate: {PLATE_W}x{PLATE_H}, same brief -> same bytes", pa.size == (PLATE_W, PLATE_H) and png_bytes(pa) == png_bytes(pb))
+            x, y, w, h = pm["box"]
+            want = Image.open(shot).convert("RGB").resize((w, h), Image.LANCZOS)
+            case("plate: the screenshot region equals the original after one uniform resize (no crop, no retouch)",
+                 pa.crop((x, y, x + w, y + h)).tobytes() == want.tobytes() and abs(w / h - 590 / 1278) < 0.01)
+            cx0, cy0, cx1, cy1 = pm["caption_box"]
+            case("plate: the caption sits outside the screenshot", cy1 <= y or cy0 >= y + h)
+            case("plate: never upscaled", w <= 590 and h <= 1278)
+            if keep: Path(keep).with_name(Path(keep).stem + "-plate.png").write_bytes(png_bytes(pa))
+            rows = json.loads((ROOT / "assets.json").read_text())
+            def with_row(**kw):
+                r2 = json.loads(json.dumps(rows)); r2["assets"][0].update(kw); (ROOT / "assets.json").write_text(json.dumps(r2))
+            with_row(capture="mock"); case("plate: a mock is refused", blocks(lambda: render(from_copy(str(sp)))))
+            with_row(capture="generated"); case("plate: an AI-generated image is refused", blocks(lambda: render(from_copy(str(sp)))))
+            with_row(shows="UNKNOWN"); case("plate: a row with UNKNOWN fields is refused", blocks(lambda: render(from_copy(str(sp)))))
+            (ROOT / "assets.json").write_text(json.dumps(rows))
+            shot.write_bytes(shot.read_bytes() + b"x"); case("plate: a screenshot changed since its row was written is refused", blocks(lambda: render(from_copy(str(sp)))))
+            c2 = json.loads(sp.read_text()); c2["media"].pop("caption"); sp.write_text(json.dumps(c2))
+            case("plate: no caption yet -> BLOCKED (writer.py media --caption)", blocks(lambda: from_copy(str(sp))))
+        except Exception as e:
+            case(f"plate cases ran ({type(e).__name__}: {e})", False)
     print(f"render_image self-test {'ok' if ok == n else 'FAILED'} ({ok}/{n})")
     return 0 if ok == n else 1
 

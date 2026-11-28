@@ -101,7 +101,7 @@
    "link": "forbidden",
    "cta": "forbidden",
    "chars_max": 400,
-   "source_must_match": "\\b(user|customer|message|dm|email|review|comment|reply|screenshot|chat|call)\\b",
+   "source_must_match": "\\b(user|customer|message|dm|email|review|comment|reply|screenshot|chat|call)\\b|^\\s*(owner\\s+)?ask\\s+20\\d\\d-",
    "formats": [
     null,
     "F5/call"
@@ -270,6 +270,124 @@
   "decision": [
    "craft",
    "opinion"
+  ],
+  "ask": [
+   "community"
   ]
+ },
+ "media_policy": {
+  "_doc": "The media step (writer.py media, scripts/media.py). default 'wanted': the post gets an image, else a capture checklist; 'optional': none is fine. kinds: asset kinds the type takes (a format's own media kinds win). stock: a stock photo may go on it (never where the post reads as the account's own life). proof: the asset needs a proof row.",
+  "life": {
+   "default": "wanted",
+   "kinds": [
+    "photo",
+    "video"
+   ],
+   "stock": false
+  },
+  "struggle": {
+   "default": "wanted",
+   "kinds": [
+    "screenshot",
+    "photo"
+   ],
+   "stock": false
+  },
+  "opinion": {
+   "default": "optional",
+   "kinds": [
+    "photo",
+    "screenshot"
+   ],
+   "stock": true
+  },
+  "community": {
+   "default": "wanted",
+   "kinds": [
+    "screenshot",
+    "photo"
+   ],
+   "stock": false
+  },
+  "origin": {
+   "default": "wanted",
+   "kinds": [
+    "photo",
+    "video"
+   ],
+   "stock": false
+  },
+  "proof": {
+   "default": "wanted",
+   "kinds": [
+    "screenshot"
+   ],
+   "stock": false,
+   "proof": true
+  },
+  "craft": {
+   "default": "wanted",
+   "kinds": [
+    "screenshot",
+    "photo",
+    "video"
+   ],
+   "stock": false
+  },
+  "pitch": {
+   "default": "wanted",
+   "kinds": [
+    "screenshot",
+    "video"
+   ],
+   "stock": false,
+   "proof": true
+  }
+ },
+ "ask": {
+  "_doc": "An ask post: the owner's own question, logged as material kind 'ask' (source 'ask <date>: <question>'). It claims no moment, so it may not tell an event, quote anyone or bring a number the question doesn't have (PC-ASK-NOCLAIM / HF-ASK-NOCLAIM). At most max_per_week, so questions never stand in for the week's real moments (HF-ASK-CAP). Its image is optional. Markers found in the owner's own question are allowed.",
+  "max_per_week": 1,
+  "media": "optional",
+  "event_markers": {
+   "en": [
+    "yesterday",
+    "today i",
+    "this morning",
+    "last night",
+    "last week",
+    "just happened",
+    "a user told",
+    "a user said",
+    "someone told me",
+    "someone said",
+    "i just",
+    "we just",
+    "told me"
+   ],
+   "vi": [
+    "hôm qua",
+    "sáng nay",
+    "tối qua",
+    "tuần trước",
+    "hôm trước",
+    "vừa mới",
+    "mình vừa",
+    "bọn mình vừa",
+    "có bạn kể",
+    "có bạn nói",
+    "một bạn nói",
+    "một bạn kể",
+    "khách nói",
+    "user nói"
+   ],
+   "ja": [
+    "昨日",
+    "今朝",
+    "先週",
+    "さっき",
+    "ユーザーさんから",
+    "言われた"
+   ]
+  }
  }
 }

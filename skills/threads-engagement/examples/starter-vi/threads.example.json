@@ -1,0 +1,128 @@
+{
+ "_doc": "Starter threads.json for a Vietnamese product account. Copy it to <project>/threads.json, then replace every value: the product key and name, its words, tones, formats, topics and bans. Every key is read by the scripts; none is a comment except _doc and _why. Only the owner edits this file. Full guide: references/media.md 'Set up a new project'.",
+ "products": {
+  "exampleapp": {
+   "_why": "one product per writer project (one account). lang is the post language. voices: the tones this account may write in, first = primary. by_type pins a tone for a post type. formats: the templated formats this account uses (templates.json holds their wording). topics: the native Threads Topics it posts in. media_langs: other languages a screenshot's own words may be in (empty = only lang). banned_sets: the named ban sets below that apply to this product.",
+   "name": "Exampleapp",
+   "terms": [
+    "exampleapp",
+    "example app"
+   ],
+   "lang": "vi",
+   "account_role": "maker",
+   "voices": [
+    "dev-receipt",
+    "mascot-banter"
+   ],
+   "by_type": {
+    "life": "mascot-banter"
+   },
+   "formats": [
+    "F1",
+    "F2",
+    "F4",
+    "F5/origin",
+    "F5/milestone"
+   ],
+   "topics": [
+    "thói quen",
+    "làm app một mình"
+   ],
+   "media_langs": [],
+   "banned_sets": [
+    "features",
+    "health",
+    "media"
+   ]
+  }
+ },
+ "tones": {
+  "dev-receipt": {
+   "_why": "self_marker: how F1 marks the owner's own app in the list.",
+   "self_marker": {
+    "vi": "cái cuối là của mình",
+    "item": {
+     "vi": "của mình"
+    }
+   }
+  },
+  "mascot-banter": {
+   "_why": "palette: the emoji this account actually uses (the check counts them). Narrow a catalog tone here; never widen it.",
+   "palette": [
+    "🌱",
+    "😴",
+    "🙃"
+   ],
+   "emoji_max": 2
+  }
+ },
+ "acronyms": [
+  "AI",
+  "iOS",
+  "TestFlight"
+ ],
+ "banned_patterns": [
+  [
+   "\\b(số 1|số một|duy nhất|tốt nhất)\\b",
+   "a superlative the account can't prove",
+   "X-SUPERLATIVE"
+  ]
+ ],
+ "banned_sets": {
+  "_why": "Three kinds of gate, all in the project's own words. features: names of features the product does not have (so no post or caption promises them). health: no verdict, and never a stand-in for a professional. media: no post or caption presents an AI-generated animal or person as real (media.py never posts a 'generated' asset at all).",
+  "features": [
+   [
+    "đồng bộ đám mây",
+    "feature not shipped",
+    "X-FEATURE"
+   ],
+   [
+    "bảng xếp hạng",
+    "feature not shipped",
+    "X-FEATURE"
+   ],
+   [
+    "\\bcloud sync\\b",
+    "feature not shipped",
+    "X-FEATURE"
+   ]
+  ],
+  "health": [
+   [
+    "(chữa|chữa khỏi|điều trị|chẩn đoán)",
+    "a health verdict: the app tracks habits, it doesn't treat or diagnose",
+    "X-HEALTH-VERDICT"
+   ],
+   [
+    "thay (thế )?(cho )?(bác sĩ|chuyên gia|nhà trị liệu)",
+    "the app is not a stand-in for a professional",
+    "X-HEALTH-STANDIN"
+   ],
+   [
+    "\\b(cures?|diagnos\\w*|replaces? (your |a )?(doctor|therapist))\\b",
+    "a health verdict or a stand-in claim",
+    "X-HEALTH-VERDICT"
+   ]
+  ],
+  "media": [
+   [
+    "(ảnh|hình|video) (do |bằng )?AI (tạo|vẽ|làm)",
+    "never show AI-generated animals or people as real",
+    "X-MEDIA-AI"
+   ],
+   [
+    "\\bAI[- ]generated (photo|picture|image)\\b",
+    "never show AI-generated animals or people as real",
+    "X-MEDIA-AI"
+   ]
+  ]
+ },
+ "media": {
+  "_why": "screenshot_recipe: raw (post the screenshot as it is) or screenshot-plate (the screenshot on a 4:5 plate with a short caption; pixels untouched). reuse_days: an asset isn't attached again inside this many days.",
+  "screenshot_recipe": "screenshot-plate",
+  "reuse_days": 14
+ },
+ "plan": {
+  "posts_per_week": 4
+ }
+}

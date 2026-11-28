@@ -1,0 +1,26 @@
+{
+ "_doc": "A map for media.py convert: how another manifest's rows become assets.json rows. Example source row: {id, pillar, name, route, source_files[], proof_id, capture_status, screenshot_path, repurpose_tags[]}. A field is a source key, {\"const\": value}, or {\"from\": key, \"values\": {source value: our value}} (an unmapped value becomes UNKNOWN). lang, rights and shows can't be mapped: only the owner states them, so a map that sets them is BLOCKED. skip_paths drops rows whose path starts with one of them.",
+ "rows": "assets",
+ "base": "assets/capture",
+ "skip_paths": [],
+ "fields": {
+  "id": "id",
+  "path": "screenshot_path",
+  "label": "name",
+  "tags": "repurpose_tags",
+  "proof": "proof_id",
+  "kind": {
+   "const": "screenshot"
+  },
+  "capture": {
+   "from": "capture_status",
+   "values": {
+    "device-captured": "real",
+    "simulator-captured": "real",
+    "mock": "mock",
+    "design": "mock",
+    "generated": "generated"
+   }
+  }
+ }
+}

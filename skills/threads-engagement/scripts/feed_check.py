@@ -53,12 +53,36 @@ MAX_POSTS_PER_TOPIC = 2      # SKILL.md Case 2
 # the agent still writes only what the owner gave. This catches the empty and the obviously fake.
 EMPTY_SOURCE = re.compile(r"^\s*$|\[[^\]]*\]|\bTODO\b|\bTBD\b|\?\?|^\s*(none|n/?a|-+|unknown|tbc|no source.*)\s*$"
                           r"|\b(invented|invent|made[ -]?up|fictional|placeholder|example source|by (the )?agent)\b", re.I)
-SOURCE_KIND = re.compile(r"\b(note|photo|screenshot|message|dm|email|chat|number|dashboard|video|recording|voice|call|review|decision)\b", re.I)
+SOURCE_KIND = re.compile(r"\b(note|photo|screenshot|message|dm|email|chat|number|dashboard|video|recording|voice|call|review|decision|ask)\b", re.I)
+# An ask post: the owner's own question (material kind 'ask'). It claims no moment (post_types.json "ask").
+ASK_SOURCE = re.compile(r"^\s*(owner\s+)?ask\s+20\d\d-\d\d-\d\d\b", re.I)
+_ASK = json.loads((__import__("pathlib").Path(__file__).resolve().parent / "post_types.json").read_text(encoding="utf-8"))["ask"]
+MAX_ASKS_PER_WEEK = _ASK["max_per_week"]
+QUOTES = re.compile("[\"“”„«»「」『』]")
+
+
+def is_ask(source):
+    return bool(ASK_SOURCE.search(str(source or "")))
+
+
+def ask_errors(posts, lang, ground):
+    """Why an ask post claims a moment ([] = it only asks). ground = the owner's question (and any material)."""
+    full = "\n".join(posts); low, g = full.lower(), str(ground or "").lower()
+    out = []
+    q = full.count("?") + full.count("？")
+    if q != 1: out.append(f"an ask post asks exactly one question (found {q} '?')")
+    if QUOTES.search(full) and not QUOTES.search(g): out.append("it quotes someone; an ask post reports nobody's words")
+    nums = set(re.findall(r"\d+", full)) - set(re.findall(r"\d+", g))
+    if nums: out.append(f"'{sorted(nums)[0]}' is not in the owner's question; an ask post brings no numbers")
+    for mk in _ASK["event_markers"].get((lang or "en").split("+")[0], []) + (_ASK["event_markers"]["en"] if lang != "en" else []):
+        if re.search(rf"(?<!\w){re.escape(mk)}(?!\w)", low) and mk not in g:
+            out.append(f"'{mk}' tells an event; an ask post claims no moment (log the moment as its own material instead)"); break
+    return out
 SOURCE_DATE = re.compile(r"\b20\d\d-\d\d-\d\d\b")
 URL = re.compile(r"https?://|www\.|\b[\w-]+\.[a-z]{2,10}/\S*|\b[\w-]+\.(app|com|org|net|io|co|cc|dev|gg|vn|me|ly|link|xyz|site|store|test)\b", re.I)
 
 GATES = ["HF-SOURCE", "HF-MIX-TEXTURE", "HF-MIX-PITCH", "HF-PITCH-RUN", "HF-REST", "HF-CLOCK", "HF-TOPIC",
-         "HF-REPLIES", "HF-TEXTURE-CLEAN", "HF-REPLY-PLUG", "HF-REPLY-ENGAGE-FIRST", "HF-REPLY-LINK", "HF-DUP"]
+         "HF-REPLIES", "HF-ASK-CAP", "HF-TEXTURE-CLEAN", "HF-ASK-NOCLAIM", "HF-REPLY-PLUG", "HF-REPLY-ENGAGE-FIRST", "HF-REPLY-LINK", "HF-DUP"]
 
 
 def norm(s):
@@ -137,12 +161,15 @@ def check(plan):
         gate("HF-TOPIC", not over, f"at most {MAX_POSTS_PER_TOPIC} posts per Topic" if not over else f"too many posts in Topic: {', '.join(over)}")
     gate("HF-REPLIES", len(replies) >= MIN_REPLIES_PER_POST * n,
          f"{len(replies)} planned replies for {n} posts (need >= {MIN_REPLIES_PER_POST} per post)")
+    asks = [p["id"] for p in posts if is_ask(p.get("source"))]
+    gate("HF-ASK-CAP", len(asks) <= MAX_ASKS_PER_WEEK, f"{len(asks)} ask post(s) (max {MAX_ASKS_PER_WEEK} a week)" if len(asks) <= MAX_ASKS_PER_WEEK
+         else f"{len(asks)} ask posts ({', '.join(asks)}); max {MAX_ASKS_PER_WEEK} a week: questions don't replace the week's real moments")
 
     # ---- text gates: need drafts ----
     drafted = all(p["text"] and all(t.strip() for t in p["text"]) for p in posts) and \
         all(str(r.get("text", "")).strip() for r in replies)
     if not drafted:
-        for g in ["HF-TEXTURE-CLEAN", "HF-REPLY-PLUG", "HF-REPLY-ENGAGE-FIRST", "HF-REPLY-LINK", "HF-DUP"]:
+        for g in ["HF-TEXTURE-CLEAN", "HF-ASK-NOCLAIM", "HF-REPLY-PLUG", "HF-REPLY-ENGAGE-FIRST", "HF-REPLY-LINK", "HF-DUP"]:
             skip(g, "shape pass: some posts or replies have no text yet")
         return result(gates)
 
@@ -151,6 +178,9 @@ def check(plan):
     leaky = [p["id"] for p in posts if p["type"] == "life" and mentions(" ".join(p["text"]))]
     gate("HF-TEXTURE-CLEAN", not leaky, "life posts don't name the product" if not leaky
          else f"life post names the product (a pitch in disguise): {', '.join(leaky)}")
+    claims = [f"{p['id']}: {ask_errors(p['text'], plan.get('lang', 'en'), p.get('source'))[0]}" for p in posts
+              if is_ask(p.get("source")) and ask_errors(p["text"], plan.get("lang", "en"), p.get("source"))]
+    gate("HF-ASK-NOCLAIM", not claims, "ask posts only ask" if not claims else "; ".join(claims))
     # Replies under a post that asked for apps are answers, not ad slots: they skip the plug and link gates.
     stranger = [r for r in replies if r["target"] == "stranger" and not r.get("invited")]
     plugs = [r for r in stranger if mentions(r["text"])]
@@ -303,6 +333,19 @@ def self_test():
         p = _person(); p["replies"][0]["text"] += " " + link
         good = any(g == "HF-REPLY-LINK" and s == "FAIL" for g, s, _ in check(p)["gates"]); ok &= good
         print(f"{'ok ' if good else 'BAD'} link {link!r} caught")
+    # ask posts: the owner's own question, logged as kind 'ask'; no lived moment is claimed
+    ASK = "owner ask 2026-11-30: how do you keep a habit going on weekends?"
+    def ask(p, i, text): p["posts"][i].update(type="community", source=ASK, text=[text] if text else [])
+    p = _person(); ask(p, 2, "how do you all keep a habit going on weekends?"); run("ask post from the owner's question", p, "PASS")
+    p = _person(); ask(p, 2, ""); run("ask post, shape pass", p, "NOT_RUN")
+    p = _person(); ask(p, 2, "how do you keep a habit going on weekends?"); ask(p, 0, "what do you do when a streak breaks on a weekend?")
+    run("two ask posts in one week", p, "FAIL", {"HF-ASK-CAP"})
+    for claim in ["yesterday a user told me weekends are hard. how do you keep a habit going?",
+                  '"weekends kill it" is what I hear. how do you keep a habit going on weekends?',
+                  "how do you keep a habit going on weekends? and on holidays?",
+                  "3 of you said weekends are hard. how do you keep a habit going on weekends?"]:
+        p = _person(); ask(p, 2, claim); run(f"ask post claiming a moment {claim[:30]!r}", p, "FAIL", {"HF-ASK-NOCLAIM"})
+    p = _person(); p["posts"][2].update(source="owner ask: how do you keep a habit going?"); run("ask with no date", p, "BLOCKED", {"HF-SOURCE"})
     print("self-test", "ok" if ok else "FAILED")
     return 0 if ok else 1
 

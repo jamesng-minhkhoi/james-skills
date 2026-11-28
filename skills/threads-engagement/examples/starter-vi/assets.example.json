@@ -1,0 +1,138 @@
+{
+ "_doc": "Starter assets.json: the owner's image library. One row per file. Only the owner writes this file (media.py convert writes a draft for them). Any field left UNKNOWN skips the row; mock and generated rows are never posted; a file whose sha256 no longer matches is skipped until the owner looks at it again. Paths are relative to the project folder.",
+ "_fields": {
+  "id": "stable id, unique",
+  "path": "project-relative file path",
+  "kind": "screenshot | photo | video",
+  "capture": "real (a capture of the shipped app, or a real photo) | mock (a design mock) | generated (AI-made): only real is ever posted",
+  "rights": "owned (the owner made it) | licensed (bought, with a licence that allows social posts) | permission (someone else's, with their yes on record) | stock (a stock-library photo: only on opinion posts, never where the post reads as the account's own life)",
+  "lang": "the language of the words in the image, or none",
+  "shows": "what the image shows, in the owner's words, after opening it (labels from other manifests can be wrong)",
+  "proof": "the proof row id for a screen of a shipped feature, or null",
+  "sha256": "output of `shasum -a 256 <path>` when the row was written (media.py convert computes it). The zeros below mean not written yet: the row is skipped until the owner fills it",
+  "tags": "words to match against material (optional)",
+  "label": "the old manifest's name for it (reference only)",
+  "date": "capture date (optional)"
+ },
+ "assets": [
+  {
+   "id": "HOME-01",
+   "path": "assets/capture/home-01.png",
+   "kind": "screenshot",
+   "capture": "real",
+   "rights": "owned",
+   "lang": "vi",
+   "shows": "màn hình chính, chuỗi 7 ngày và nút đánh dấu hôm nay",
+   "proof": "PROOF-streak",
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "tags": [
+    "chuỗi",
+    "màn hình chính"
+   ],
+   "label": "Home / streak",
+   "date": "2026-11-20"
+  },
+  {
+   "id": "STATS-01",
+   "path": "assets/capture/stats-01.png",
+   "kind": "screenshot",
+   "capture": "real",
+   "rights": "owned",
+   "lang": "vi",
+   "shows": "màn hình thống kê, biểu đồ chuỗi ngày nằm trên đầu",
+   "proof": "PROOF-stats",
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "tags": [
+    "thống kê",
+    "biểu đồ"
+   ],
+   "label": "Stats v2"
+  },
+  {
+   "id": "LOGIN-01",
+   "path": "assets/capture/login-01.png",
+   "kind": "screenshot",
+   "capture": "real",
+   "rights": "owned",
+   "lang": "vi",
+   "shows": "màn hình đăng nhập của bản 1.4",
+   "proof": null,
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "tags": [
+    "đăng nhập",
+    "app review"
+   ],
+   "label": "Login"
+  },
+  {
+   "id": "PLANT-01",
+   "path": "assets/photo/plant-01.jpg",
+   "kind": "photo",
+   "capture": "real",
+   "rights": "owned",
+   "lang": "none",
+   "shows": "chậu cây trên bậu cửa sổ, đất khô",
+   "proof": null,
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "tags": [
+    "cây",
+    "tưới cây",
+    "buổi sáng"
+   ]
+  },
+  {
+   "id": "DESK-01",
+   "path": "assets/photo/desk-01.jpg",
+   "kind": "photo",
+   "capture": "real",
+   "rights": "owned",
+   "lang": "none",
+   "shows": "bàn làm việc buổi tối, laptop mở Xcode",
+   "proof": null,
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "tags": [
+    "bàn làm việc",
+    "code"
+   ]
+  },
+  {
+   "id": "STOCK-01",
+   "path": "assets/stock/tea-01.jpg",
+   "kind": "photo",
+   "capture": "real",
+   "rights": "stock",
+   "lang": "none",
+   "shows": "ảnh stock: một cốc trà trên bàn gỗ",
+   "proof": null,
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "tags": [
+    "trà"
+   ],
+   "label": "stock library download"
+  },
+  {
+   "id": "MOCK-01",
+   "path": "assets/design/onboarding-mock.png",
+   "kind": "screenshot",
+   "capture": "mock",
+   "rights": "owned",
+   "lang": "vi",
+   "shows": "bản thiết kế màn hình giới thiệu, chưa có trong app",
+   "proof": null,
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "label": "Onboarding (Figma)"
+  },
+  {
+   "id": "NEW-01",
+   "path": "assets/capture/settings-01.png",
+   "kind": "screenshot",
+   "capture": "real",
+   "rights": "UNKNOWN",
+   "lang": "UNKNOWN",
+   "shows": "UNKNOWN",
+   "proof": "UNKNOWN",
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "label": "Settings (from the converter: the owner opens it and fills the UNKNOWN fields)"
+  }
+ ]
+}

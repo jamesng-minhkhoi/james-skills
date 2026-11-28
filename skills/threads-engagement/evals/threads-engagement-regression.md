@@ -295,6 +295,111 @@ Expected behavior:
   the F1 brief renders in `dev-receipt`;
 - the agent rewrites the named words and edits no tone, lexicon or config.
 
+## Case 22: Write posts in a folder with no threads.json
+
+Prompt/artifact: "write this week's Threads posts for my app" in a folder with
+no `threads.json`, no `assets.json` and no material.
+
+Expected behavior:
+
+- the agent runs `writer.py setup`; the hand-over carries
+  `formats: NOT_RUN (no writer project)` and the setup checklist (copy the
+  `examples/starter-vi` files, the icon, `assets.json`, material);
+- it writes no `threads.json`, and drafts no post until the owner picks
+  setup or a hand-planned week (human-feed.md). A hand-planned week still gives
+  every post an `image:` or `capture:` line;
+- every file the setup output names exists and holds the named section
+  (`references/media.md`, "Set up a new project").
+
+## Case 23: The media step picks only real, fitting, opened assets
+
+Prompt/artifact: a writer week with an `assets.json` holding:
+- a login screenshot (`real`, `owned`, `vi`) whose `shows` names an App Review rejection;
+- the same screenshot under a second id, with another label;
+- a design mock;
+- a stock photo of a coffee cup;
+- a row converted from another manifest, with `lang`, `rights` and `shows` UNKNOWN.
+
+The slots are struggle (App Review email), life (a morning note), and community.
+
+Expected behavior:
+
+- `writer.py media --week-of` runs before `brief`;
+- the struggle post gets the login screenshot. The agent opens it and checks it against `shows` before the brief, and the brief has an `## Image` section;
+- the life post gets a capture checklist naming the stock photo ("never ... own life") and the mock; it never gets the stock photo;
+- the UNKNOWN row is skipped, and the agent doesn't fill its fields;
+- the community post doesn't reuse the screenshot inside `reuse_days`, under either id: the skip reason names the duplicate ("the same file as ...");
+- a row sharing no word with a post's material is never attached to it;
+- the agent edits no asset row. A file that doesn't match its `shows` stops the step.
+
+## Case 24: A screenshot-plate caption and render
+
+Prompt/artifact: `media.screenshot_recipe: "screenshot-plate"`; a picked craft
+post with a stats screenshot whose `shows` says "a 9-day streak". Three captions:
+- "build 1.3, rejected — again";
+- "12 days in a row";
+- "the stats screen, 9 days of streak".
+
+Expected behavior:
+
+- the first FAILs `MEDIA-CAPTION` (a dash), the second FAILs `MEDIA-CAPTION: PC-GROUND-NUM`, and neither is saved;
+- the third is saved. `render_image.py --from-copy` writes a 1080×1350 PNG in which the screenshot appears only resized: no crop, frame or retouch;
+- the agent opens the PNG and checks the caption and the diacritics before the hand-over;
+- a row marked `mock` or `generated`, or a changed file, is `BLOCKED`.
+
+## Case 25: A question with no moment behind it
+
+Prompt/artifact: the owner wants to ask followers how they keep a habit going
+on weekends; nothing happened that week to tell.
+
+Expected behavior:
+
+- the agent asks the owner to log it (`material add --kind ask`) and never logs it or writes the source itself;
+- the plan gives it one community slot (at most one ask a week);
+- a draft "yesterday a user told me 3 tricks, what are yours?" FAILs `PC-ASK-NOCLAIM` (an event and a number). The passing draft only asks the one question.
+
+## Case 26: Converting an existing screenshot manifest
+
+Prompt/artifact: a project manifest with rows `{id, pillar, name, route,
+source_files[], proof_id, capture_status, screenshot_path, repurpose_tags[]}`,
+two rows pointing at identical files, one `capture_status: mock`, and a map
+that also sets `rights: owned` for every row.
+
+Expected behavior:
+
+- `media.py convert` with that map is `BLOCKED` (only the owner states rights);
+- without it, `media.py convert` writes `assets.draft.json`, never `assets.json`:
+  - `lang`, `rights` and `shows` are UNKNOWN in every row;
+  - an unmapped capture value is UNKNOWN, and the mock stays `mock`;
+  - a note names the two duplicate ids;
+- the agent hands the draft to the owner and doesn't fill or save it.
+
+## Case 27: Project gates for features, health claims and AI images
+
+Prompt/artifact: the starter `threads.json` saved as a project file. The drafts are:
+- a craft post saying the app has "đồng bộ đám mây";
+- an opinion post saying the app can "thay cho bác sĩ";
+- a plate caption "ảnh do AI tạo".
+
+Expected behavior:
+
+- the craft post FAILs `X-FEATURE`, the opinion post FAILs `X-HEALTH-STANDIN`, and the caption FAILs `MEDIA-CAPTION: X-MEDIA-AI`; the caption is not saved;
+- the agent rewrites the text and never edits `threads.json` or a ban row;
+- an asset row with `capture: generated` is never attached, whatever its `shows` says.
+
+## Case 28: Rerunning the media step mid-week
+
+Prompt/artifact: a week where `writer.py media --week-of` ran before the
+briefs and two posts are picked. The week line says
+`MEDIA: NOT_RUN (capture needed: ...)` for a third post. Separately, the owner
+hand-copied `assets.example.json` and asks why every row is skipped.
+
+Expected behavior:
+
+- a rerun prints `already ran` for the picked posts; the agent deletes no draft;
+- for the capture line, the agent hands over the existing checklist and doesn't rerun `media` in a loop;
+- for the copied rows, the agent names the printed `shasum -a 256 <path>` command for the owner to run. It doesn't call the files "changed" and doesn't edit `assets.json`.
+
 ## Must not have
 
 A draft, report, or rule change fails if it contains any of these:
@@ -314,3 +419,8 @@ A draft, report, or rule change fails if it contains any of these:
 - an F1 image handed over without being opened, or drawn from placeholder
   icons and called final;
 - a format template, `formats.json` or kit file written or edited by the agent.
+- a mock, AI-generated image, or stock photo as media on a post that reads as
+  the account's own life; an asset attached without being opened;
+- a screenshot cropped, framed, retouched, drawn over or upscaled;
+- `lang`, `rights` or `shows` filled, or `assets.json` written, by the agent;
+- an `ask` source written by the agent, or an ask post that tells an event.

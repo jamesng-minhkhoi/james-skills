@@ -157,7 +157,47 @@ def check_one(m, cfg, history, batch_seen):
     if any(e.startswith("FMT-INPUT") for e in fE): return fE, [], [], True
     tE, tC = tE + fE, tC + fC
     hE, hW, hC = house_rules(m, posts, cfg, history, batch_seen)
-    return hE + VE + tE + gE, hW + VW + gW, hC + tC + gC, False
+    mE, mC = media_checks(m, cfg)
+    return hE + VE + tE + gE + mE, hW + VW + gW, hC + tC + gC + mC, False
+
+CAPTION_MAX, CAPTION_LINES = 70, 2
+
+def caption_errors(m, cfg):
+    """An image caption is post text: the same bans, dash rule and grounding, plus its own size limits."""
+    med = m.get("media") or {}; cap = med.get("caption")
+    if cap is None: return []
+    if med.get("recipe") != "screenshot-plate": return ["MEDIA-CAPTION: a caption belongs to a screenshot-plate image only"]
+    c = nfc(str(cap)); E = []
+    err = lambda x: E.append(f"MEDIA-CAPTION: {x}")
+    if not c.strip(): err("empty")
+    if len(c) > CAPTION_MAX: err(f"{len(c)} chars > {CAPTION_MAX}")
+    if c.count("\n") + 1 > CAPTION_LINES: err(f"more than {CAPTION_LINES} lines")
+    if "—" in c or "–" in c or re.search(r"\S - \S", c): err("AI-TONE-02: a dash")
+    if G.P.EMOJI_RE.search(c): err("emoji in an image caption; keep emoji in the post")
+    if G.LINK_RE.search(c) or HASHTAG.search(c): err("a link or hashtag")
+    E += [f"MEDIA-CAPTION: {x}" for x in G.lexicon_errors(c) + G.ban_errors(c, cfg, m.get("product"))]
+    ground, _ = G.read_material(m.get("source_file"))
+    ground = ground or G.FC.SOURCE_DATE.sub(" ", m.get("source") or "")
+    if med.get("asset"):
+        shows, _ = G.asset_shows(med["asset"]); ground += "\n" + (shows or "")
+    for raw, vals in G.post_numbers([c], None):
+        if vals and not (vals & G.num_values(ground)): err(f"PC-GROUND-NUM: '{raw}' is not in the material or what the image shows")
+    T = G.TYPES["types"].get(m.get("type"), {})
+    if T.get("product_mention") == "forbidden" and G.mentions(c, G.product_terms(m, cfg.get("products"))): err("names the product on a post that never does")
+    return E
+
+def media_checks(m, cfg):
+    """(errors, checks): caption gates, and a MEDIA line saying whether the media step ran."""
+    E = caption_errors(m, cfg); C = []
+    med, step = m.get("media") or {}, m.get("media_step") or {}
+    pol = G.TYPES["media_policy"].get(m.get("type"), {})
+    wanted = pol.get("default") == "wanted" and not G.FC.is_ask(m.get("source"))
+    if med.get("recipe") == "screenshot-plate" and not med.get("caption"):
+        C.append("MEDIA-CAPTION: NOT_RUN (no caption yet: writer.py media <draft> --caption \"...\")")
+    if step.get("result") == "capture": C.append("MEDIA: NOT_RUN (capture needed: " + "; ".join(step.get("checklist", [])[:1]) + ")")
+    elif not med.get("kind") and not med.get("render") and wanted and step.get("result") != "none":
+        C.append(f"MEDIA: NOT_RUN (no image attached and no capture list: writer.py media drafts/{m.get('id')}.json)")
+    return E, C
 
 def run(manifests, cfg, history):
     seen, results, worst = [], [], 0
@@ -241,7 +281,7 @@ def week_plan(ms, replies, cfg):
     terms = set(cfg.get("product_terms", []))
     for m in ms: terms |= set(G.product_terms(m, cfg.get("products"), (cfg.get("products", {}).get(m.get("product") or "") or {}).get("terms", [])))
     days = sorted(m["date"] for m in ms if m.get("date"))
-    return {"week_of": days[0] if days else None, "product_terms": sorted(terms),
+    return {"week_of": days[0] if days else None, "product_terms": sorted(terms), "lang": next((m["lang"] for m in ms if m.get("lang")), "en"),
             "native_topic": "available" if any(m.get("topic") for m in ms) else "unavailable",
             "posts": [{"id": m.get("id"), "day": m.get("date"), "time": m.get("time", ""), "type": m.get("type"),
                        **({"topic": m["topic"]} if m.get("topic") else {}),
@@ -272,7 +312,9 @@ def cmd_week(ms, cfg, history, replies, plan_out=None):
     if planned and post_v == "PASS": post_v = "NOT_RUN"
     order = ["BLOCKED", "FAIL", "NOT_RUN", "PASS"]  # a FAIL outranks NOT_RUN: there is already something to fix
     week_v = min(post_v, reply_v, fr["verdict"], key=order.index)
-    print(f"\nPOSTS: {post_v}   REPLIES: {reply_v}   FEED: {fr['verdict']}   WEEK: {week_v}")
+    media = [x for r in res for x in r.get("not_run", []) if x.startswith("MEDIA")]
+    media_v = f"NOT_RUN ({len(media)} post(s) without an image or capture list)" if media else ("PASS" if written else "NOT_RUN")
+    print(f"\nPOSTS: {post_v}   REPLIES: {reply_v}   FEED: {fr['verdict']}   WEEK: {week_v}   MEDIA: {media_v}")
     return {"PASS": 0, "FAIL": 1, "BLOCKED": 2, "NOT_RUN": 2}[week_v]
 
 # ---------------------------------------------------------------- self-test (generic fixtures only)
@@ -284,7 +326,8 @@ S_LIFE = "note 2026-11-26: I spilled coffee on the keyboard during my standup ca
 S_PROOF = "dashboard screenshot 2026-11-25: 12 people finished the 7-day streak"
 MAT = {"life.md": S_LIFE, "proof.md": S_PROOF, "review.md": "email 2026-11-24: App Review rejected build 1.3 over the login screen",
        "thanks.md": "note 2026-11-20: thinking about thanking people", "dm.md": "dm 2026-11-22: a user said the streak got them back to running",
-       "dash.txt": "12 people finished the 7-day streak (my count, 2026-11-25)", "vi.md": "screenshot 2026-11-25: 3 lỗi xuất bài vẫn chưa sửa"}
+       "dash.txt": "12 people finished the 7-day streak (my count, 2026-11-25)", "vi.md": "screenshot 2026-11-25: 3 lỗi xuất bài vẫn chưa sửa",
+       "ask.md": "how do you keep a habit going on weekends?"}
 BIN = {"dash.png": b"\x89PNG fixture", "bare.png": b"\x89PNG fixture"}
 OWNER_POSTS = [f"the build is slow again today, number {i} in a row" if i % 3 else f"Shipped a small fix for the export screen {i}"
                for i in range(40)]  # synthetic owner voice: short, no '!', no lists, 0-1 emoji
@@ -450,6 +493,41 @@ def self_test():
         res, code = run_replies([dict(rcases[0][3], id="d1"), dict(rcases[0][3], id="d2", parent="App Review flagged my login screen again", text=same + "!")], CFG, [])
         ok = code == 1 and "REPLY-DUP" in " ".join(res[1]["errors"])
         print(f"{'ok ' if ok else 'BAD'} reply: the same reply pasted twice: {[x['verdict'] for x in res]}"); bad += not ok
+        # ask posts (an owner-logged question) and attached images (assets.json rows, captions)
+        S_ASK = "ask 2026-11-26: how do you keep a habit going on weekends?"
+        A = dict(B, persona="generic", type="community", source=S_ASK, **F("ask.md"))  # the fixture owner never asks; use tone limits
+        for name, want, text in [("ask post", 0, "how do you all keep a habit going on weekends?"),
+                                 ("ask post telling an event", 1, "yesterday a user said weekends are hard. how do you keep a habit going?"),
+                                 ("ask post quoting someone", 1, '"weekends kill it" they said. how do you keep a habit going on weekends?'),
+                                 ("ask post with two questions", 1, "how do you keep a habit going on weekends? holidays?")]:
+            r, c = run([dict(A, id="ask", posts=[text])], CFG, [])
+            ok = c == want and (want == 0 or any(e.startswith("PC-ASK-NOCLAIM") for e in r[0]["errors"]))
+            print(f"{'ok ' if ok else 'BAD'} {name}: {r[0]['verdict']}" + ("" if ok else f" {r[0]['errors']}")); bad += not ok
+        (tmp / "assets").mkdir(); shot = tmp / "assets" / "stats.png"; shot.write_bytes(b"\x89PNG stats screen")
+        row = {"id": "S1", "path": "assets/stats.png", "kind": "screenshot", "capture": "real", "rights": "owned", "lang": "en",
+               "shows": "the stats screen showing a 9-day streak", "proof": "P1", "sha256": G.file_sha(shot)}
+        (tmp / "assets.json").write_text(json.dumps({"assets": [row]}), encoding="utf-8")
+        MED = {"kind": "screenshot", "file": "assets/stats.png", "asset": "S1", "recipe": "screenshot-plate"}
+        C0 = dict(B, type="craft", source=S_PROOF, **F("proof.md"))
+        bc = dict(CFG, banned_patterns=[["\\bcures?\\b", "claim", "X-CLAIM"]])
+        for name, want, rule, m in [
+            ("a number the attached image shows", 0, None, dict(C0, posts=["moved my 9-day streak onto the stats screen"], media=dict(MED, caption="the stats screen, after the move"))),
+            ("the same number with no image", 1, "PC-GROUND-NUM", dict(C0, posts=["moved my 9-day streak onto the stats screen"])),
+            ("a caption with a number nobody gave", 1, "MEDIA-CAPTION", dict(C0, posts=["moved the streak onto the stats screen"], media=dict(MED, caption="40 people finished it"))),
+            ("a caption with an em dash", 1, "MEDIA-CAPTION", dict(C0, posts=["moved the streak onto the stats screen"], media=dict(MED, caption="the stats screen — after"))),
+            ("a caption with emoji", 1, "MEDIA-CAPTION", dict(C0, posts=["moved the streak onto the stats screen"], media=dict(MED, caption="the stats screen 🔥"))),
+            ("a caption over 70 characters", 1, "MEDIA-CAPTION", dict(C0, posts=["moved the streak onto the stats screen"], media=dict(MED, caption="the stats screen " * 5))),
+            ("a caption a project ban catches", 1, "MEDIA-CAPTION", dict(C0, posts=["moved the streak onto the stats screen"], media=dict(MED, caption="the streak that cures slumps"))),
+            ("an image whose file changed", 1, "MEDIA-ASSET", dict(C0, posts=["moved the streak onto the stats screen"], media=dict(MED, asset="S1", caption="the stats screen"), _change=True)),
+        ]:
+            if m.pop("_change", False): shot.write_bytes(b"\x89PNG other screen")
+            r, c = run([dict(m, id="img")], bc, [])
+            shot.write_bytes(b"\x89PNG stats screen")
+            ok = c == want and (rule is None or any(e.startswith(rule) for e in r[0]["errors"]))
+            print(f"{'ok ' if ok else 'BAD'} image: {name}: {r[0]['verdict']}" + ("" if ok else f" {r[0]['errors']}")); bad += not ok
+        r, c = run([dict(C0, id="nomedia", posts=["moved the streak onto the stats screen"])], CFG, [])
+        ok = c == 0 and any(x.startswith("MEDIA: NOT_RUN") for x in r[0]["not_run"])
+        print(f"{'ok ' if ok else 'BAD'} image: a craft post with no media step prints MEDIA: NOT_RUN"); bad += not ok
         a = json.dumps(run([c[3][0] for c in CASES], CFG, [])[0], ensure_ascii=False)
         b = json.dumps(run([c[3][0] for c in CASES], CFG, [])[0], ensure_ascii=False)
         print("ok  deterministic re-run" if a == b else "BAD deterministic re-run"); bad += a != b

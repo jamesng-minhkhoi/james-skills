@@ -48,7 +48,11 @@ choice, so the planner never picks it.
 fails a post where the owner's account claims someone else found its own
 product.
 
-## Project files (none of them in this skill)
+## Project files (only placeholders in this skill)
+
+`examples/starter-vi/` holds a placeholder `threads.example.json` and `templates.example.json` to copy
+and rewrite ([media.md](media.md#set-up-a-new-project)). A project's real files never live here.
+
 
 - **`templates.json`**: the wording.
   - Shape: `{"F1": {"<tone>": {"<lang>": {"post1": [variants], "item", "handle", "self"}}}}`.
@@ -106,6 +110,9 @@ fails `SLOTS: missing`.
    - When the material is already that file (F2, F3, F5 but `call`), name it on the `image:` line and check it against the format's `media.spec` in `formats.json` (F2, F3) or its media kinds (F5).
    - When the format's media is optional and absent (F4, F5 `call`), the line is `image: none`, or a capture ask naming the kind (`screenshot`) if the owner wants one.
    - Not built: rendering an F2 receipt, an F3 screen video or carousel, an F5 pov or tour.
+7. **Plain posts with a screenshot.** A post with no format can carry the owner's screenshot on a
+   4:5 plate with a short caption (`screenshot-plate`, [media.md](media.md#screenshot-plate)).
+   A format post never does: its own media rule stands.
 
 `render_copy.py brief.json` renders a brief outside the writer, for example a
 brief the owner wrote. It is more lenient than `pick`: an absent key alone on

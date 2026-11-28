@@ -17,7 +17,7 @@ Several accounts need several folders (`--project`).
 **Not here:**
 - **Editing text the user already wrote** ("make this post sound more human"). Use SKILL.md steps 4–5 and 4a. If the project has `threads.json`, `post_check.py post` may gate the result.
 - **One reply to a live conversation found while researching or listening.** Use SKILL.md step 5. `post_check.py reply` may gate it.
-- **No `threads.json`.** Use the main workflow. Offer to set the writer up: the owner writes `threads.json` and logs material.
+- **No `threads.json`.** Run `writer.py setup`. Put its `formats: NOT_RUN (no writer project)` line in the hand-over and offer its checklist ([media.md](media.md#set-up-a-new-project)). Draft nothing until the owner picks: set up, or plan the week by hand with [human-feed.md](human-feed.md), giving each post an `image:` or `capture:` line.
 
 A week's mix and reply budget come from [human-feed.md](human-feed.md). In a
 writer project, `writer.py plan` replaces that file's hand-written plan
@@ -52,9 +52,9 @@ Four rules follow from this:
 | Owner only (the agent never does these) | Anyone, including the agent |
 | --- | --- |
 | `material add`, `adopt`, `retire` | `material list`, `material verify` |
-| `approve` | `plan`, `slot`, `brief` (also `--fresh`), `pick`, `check` |
-| editing `material/`, `threads.json`, `templates.json`, `kit/`, `tones.json`, `post_types.json`, `formats.json`, `lexicon.json` or any gate script | `weights` (deterministic, from the owner's outcome ledger) |
-| | `regress --show`, `render_image.py` |
+| `approve` | `setup`, `plan`, `slot`, `media` (also `--caption`), `brief` (also `--fresh`), `pick`, `check` |
+| editing `material/`, `threads.json`, `templates.json`, `assets.json`, `kit/`, `tones.json`, `post_types.json`, `formats.json`, `lexicon.json` or any gate script | `weights` (deterministic, from the owner's outcome ledger) |
+| | `regress --show`, `render_image.py`, `media.py verify`, `media.py convert` (writes a draft only) |
 
 The agent asks for material in words ("send me this week's notes, screenshots,
 user messages"). Then it gives the owner the exact command to run, which the
@@ -77,7 +77,9 @@ subcommand). `W=<skill>/scripts`.
    - `--about "..."` is a short summary. It is refused if it holds a number the file doesn't.
    - `--sidecar "..."` states what an image shows, in the owner's words. Without one, an image's numbers can't be used.
 
-   Kinds are listed in `post_types.json` under `kind_types`. Run
+   Kinds are listed in `post_types.json` under `kind_types`. A question the
+   owner wants to ask, with no moment behind it, is `--kind ask`; it plans as
+   one community slot a week at most ([human-feed.md](human-feed.md#ask-posts)). Run
    `material verify` before planning. `plan` and `slot` skip any file that
    changed since it was logged, so a `FAIL` there means that material is
    unusable until the owner recovers it (see Failure modes).
@@ -98,7 +100,12 @@ subcommand). `W=<skill>/scripts`.
    - Text gates print `NOT_RUN`, which is expected at this point. No gate may print `FAIL`.
    - `BLOCKED` on `HF-SOURCE` means a slot is still empty. Stop and hand over the collect list, or have the owner delete that slot file to post fewer that week.
    - Read the printed `WEEK:` line, not the exit code: exit 2 means either `NOT_RUN` or `BLOCKED`.
-4. **Brief.** Run `writer.py brief drafts/<id>.json --model <writer id>`.
+4. **Media.** Run `writer.py media drafts/<id>.json` (or `--week-of` for every slot) before the brief.
+   - It attaches the post's own image material or a fitting `assets.json` row, and prints `image` and `look` lines. Open that file and check that it shows what the `look` line says.
+   - With nothing that fits, it prints a capture checklist.
+   - Rules, setup and the screenshot-plate caption: [media.md](media.md).
+   - Run `brief` after it: the image's `shows` line goes into the brief.
+   Then **brief**: run `writer.py brief drafts/<id>.json --model <writer id>`.
    It writes `briefs/<id>.md` and stamps `brief_sha` on the slot. If the same
    brief and model were approved before, it fills in that text, prints
    `CACHED`, and the slot skips steps 5–6.
@@ -133,10 +140,11 @@ subcommand). `W=<skill>/scripts`.
 VERDICT: <the WEEK: line from check --week-of, or the PASS line from check drafts/<id>.json>
 <id>  <date time>  <type>  <tone>  [<format>]
   <post text>
-  image: <path, opened and looked at> | BLOCKED <what is missing> | capture: <checklist> | none
+  image: <path> (opened: shows ...) | <png> (rendered, opened) | BLOCKED <what is missing> | capture: <checklist> | none (<why>)
   gates: PASS   TONE-MOVES: NOT_RUN   judged (SKILL.md step 5): <scene, tension, portability, remove-brand notes>
 COLLECT: <moments still needed, or none>
 REPLIES: <n drafted / n needed, parents with URLs>
+MEDIA: <the MEDIA: part of the WEEK line; NOT_RUN names the posts still needing a capture>
 OWNER NEXT: writer.py approve <files>
 ```
 
@@ -210,6 +218,7 @@ descriptive, not causal.
   - plan, re-plan after collect, slot, the shape and full `check`, and the brief snapshot (`BRIEF_SNAPSHOT`);
   - pick on canned candidates, the cache, approving posts and replies, and history in `check`;
   - weights;
+  - setup (no project, the starter kit before and after the owner completes it); media (asset pick, capture lists naming mocks, stock and reuse, the brief's image section, the caption gate, `already ran` after a pick and `BLOCKED` only if the step never ran); an ask capped at one a week; every starter template variant rendering clean;
   - formats: a pitch slot taking F1, the format brief (one emoji range), pick rendering slot values (`SLOTS:` for post text or a missing key, `FMT-STRUCT` for a 2-app list), an F4 slot getting its Topic, and `BLOCKED` for a missing `templates.json`, an unknown subtype, an unlisted pin, an unfit F3 (every reason) and a pin with no material;
   - red cases: an edited file and its retire recovery, a tampered ledger, stale candidates, three failed rounds, and a writer that returns no candidates.
 
@@ -237,11 +246,15 @@ descriptive, not causal.
 | Pick loops on `TONE-*` | tone limits stricter than this voice | rewrite to the rule; after 3 rounds stop and ask the owner whether to narrow the tone or add a project tone in `threads.json`. The agent edits no config |
 | Same opener every week | items never approved | the owner approves through `writer.py approve`, which appends `history.jsonl` |
 | Agent wrote a post outside a manifest | skipped steps 2–6 | discard it; plan or slot, brief, pick |
+| `MEDIA: NOT_RUN (capture needed ...)` | the media step printed a capture list | hand over the checklist; don't rerun `media` or touch the draft |
+| `MEDIA: NOT_RUN (no image attached and no capture list ...)` | the media step never ran on that post | run `writer.py media drafts/<id>.json` |
+| `PC-ASK-NOCLAIM` | an ask post tells an event, quotes someone, brings a number, or asks more than one question | rewrite it as only the owner's question; a moment behind it is its own material |
 
 ## Never
 
 - Log, adopt, retire or edit material, or run `approve`, as the agent.
-- Edit `threads.json`, `templates.json`, `tones.json`, `post_types.json`, `formats.json`, `lexicon.json` or a gate script so a draft passes.
+- Write an `ask` source yourself, or turn a question you thought of into material.
+- Edit `threads.json`, `templates.json`, `assets.json`, `tones.json`, `post_types.json`, `formats.json`, `lexicon.json` or a gate script so a draft passes.
 - Hand over edited text without rerunning `writer.py check`.
 - Pad a short week, invent a reply parent, or relabel a pitch as texture to pass the mix.
 - Treat a `PASS` as proof that the post is true or that the owner wrote it:

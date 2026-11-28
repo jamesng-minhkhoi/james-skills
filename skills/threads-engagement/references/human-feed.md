@@ -56,6 +56,20 @@ name is missing. Fix a failing mix
 by writing different posts, never by relabelling a pitch as texture: a label
 that lies passes the script and still reads as an ad.
 
+## Ask posts
+
+An ask post is the owner's own question with no moment behind it ("how do you keep a habit going
+on weekends?"). Its source is the owner's, like any other: material kind `ask`, logged by the owner
+(`writer.py material add --kind ask`, one question with one `?`), so the source reads `ask 2026-11-30: <the question>`. The
+agent never writes one.
+- It is a `community` post, at most one a week (`HF-ASK-CAP`), so questions never stand in for the week's real moments.
+- It claims no moment (`HF-ASK-NOCLAIM`, `PC-ASK-NOCLAIM`):
+  - exactly one question;
+  - no quote;
+  - no number the question doesn't have;
+  - no event marker ("yesterday", "a user told me", "hôm qua", "có bạn kể"). The lists are in `post_types.json` `ask.event_markers`; words already in the owner's question are allowed.
+- Its image is optional.
+
 ## Workflow
 
 1. **Collect the owner's material.** Ask for this week's notes, photos,
@@ -98,6 +112,9 @@ that lies passes the script and still reads as an ad.
 6. **Hand over** the plan file, the `FEED:` verdict line, each draft's
    AI-tone and preflight result, and the sources the owner still has to
    confirm.
+   Give each post an `image:` line (a file you opened) or a `capture:`
+   checklist, by the rules in [media.md](media.md#the-media-step-writerpy-media).
+   Without a `threads.json`, add `formats: NOT_RUN (no writer project)`.
 
 ## Gates (feed_check.py)
 
@@ -115,7 +132,9 @@ reached prints `NOT_RUN`, never `PASS`.
 | HF-CLOCK | shape | over 60% of posts in the same hour ("9:00" and "09:05" count as the same hour) |
 | HF-TOPIC | shape | more than 2 posts in one Topic; `NOT_RUN` if any post lacks a `topic` and the plan has no top-level `native_topic: unavailable` |
 | HF-REPLIES | shape | fewer than 4 planned replies per post |
+| HF-ASK-CAP | shape | more than one ask post (source `ask <date>: ...`) in the week |
 | HF-TEXTURE-CLEAN | full | a `life` post names the product (house rule) |
+| HF-ASK-NOCLAIM | full | an ask post with more or fewer than one `?`, a quote, a number not in its source, or an event marker not in its source |
 | HF-REPLY-PLUG | full | over a third of uninvited stranger replies name the product (house rule) |
 | HF-REPLY-ENGAGE-FIRST | full | an uninvited stranger reply names the product in its first 25 characters (house rule) |
 | HF-REPLY-LINK | full | a URL or bare domain (`bit.ly/x`, `example.org`) in an uninvited stranger reply |
