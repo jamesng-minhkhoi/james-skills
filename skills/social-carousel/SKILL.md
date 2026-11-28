@@ -1,6 +1,6 @@
 ---
 name: social-carousel
-description: Design, script, verify, and render high-signal visual carousels and multi-slide photo posts for TikTok, Instagram, and LinkedIn. Enforces anti-slop gates: concrete visual proof (real UI, code diffs, data, or exact diagrams), mobile safe-zone compliance, verifiable claims, and zero synthetic AI filler. Use for product breakdowns, technical explainers, case studies, and visual teardowns. Not for pure text threads (→ x-engagement, threads-engagement) or video (→ product-video).
+description: Design, script, verify, and render high-signal visual carousels and multi-slide photo posts for TikTok, Instagram, and LinkedIn. Enforces anti-slop gates: concrete visual proof (real UI, code diffs, data, or exact diagrams), mobile safe-zone compliance, verifiable claims, and zero synthetic AI filler. Use for product breakdowns, technical explainers, case studies, and visual teardowns. Not for pure text threads (→ x-engagement) or video (→ product-video).
 ---
 
 # Social Carousel
@@ -21,7 +21,6 @@ before composing layouts for TikTok 9:16 or Instagram 4:5.
 ## When NOT to use
 
 - Writing text-only threads or founder replies on X → `x-engagement`.
-- Writing builder posts or ranked-feed replies on Threads → `threads-engagement`.
 - Recording 1080p60 product demos, UI walkthroughs, or motion video → `product-video`.
 - Structuring paid creator bounties or clipping campaigns → `viral-distribution`.
 - Generating pure SVG technical architecture diagrams → `diagram-design`.

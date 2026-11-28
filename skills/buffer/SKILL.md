@@ -1,6 +1,6 @@
 ---
 name: buffer
-description: Operate Buffer for a social channel, through the web app (publish.buffer.com) or its GraphQL API (api.buffer.com): save drafts, check the queue and sent posts, read Insights and post metrics, and report what worked. Use for Buffer queue, drafts, calendar, channel settings, or performance. Not for writing copy (→ social-copy, threads-engagement, x-engagement), engagement or auto-reply automation (refused), or publishing without approval.
+description: Operate Buffer for a social channel, through the web app (publish.buffer.com) or its GraphQL API (api.buffer.com): save drafts, check the queue and sent posts, read Insights and post metrics, and report what worked. Use for Buffer queue, drafts, calendar, channel settings, or performance. Not for writing copy (→ social-copy, x-engagement), engagement or auto-reply automation (refused), or publishing without approval.
 ---
 
 # Buffer
@@ -17,8 +17,7 @@ BLOCKED | NOT_RUN`. Unobserved is `NOT_RUN` or `UNKNOWN`, never `PASS`.
 
 - **Use** for saving approved drafts, reading the queue, drafts, approvals or
   sent posts, checking channel settings, and reading Insights or post metrics.
-- **Not** for writing the copy: `threads-engagement` (Threads), `x-engagement`
-  (X), `social-copy` (other platforms).
+- **Not** for writing the copy: `x-engagement` (X), `social-copy` (other platforms).
 - **Refuse** auto-replies, keyword-triggered engagement, bought or inflated
   engagement, or anything that evades a platform's limits.
 - **Not** for scheduling or publishing without a yes in the current

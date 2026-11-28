@@ -1,6 +1,6 @@
 ---
 name: viral-distribution
-description: Plan and operate organic short-form distribution campaigns on TikTok, Instagram Reels, and YouTube Shorts across three legitimate engines — clipping, UGC, and slideshow syndication. Covers engine selection, CPM/milestone contracts, creator briefs, and fraud scrubbing before payouts. Refuses phone farms, account fleets, and platform detection evasion. Do not use for text-only social (x-engagement, threads-engagement), raw video rendering (product-video), or web SEO (seo-aeo-geo).
+description: Plan and operate organic short-form distribution campaigns on TikTok, Instagram Reels, and YouTube Shorts across three legitimate engines — clipping, UGC, and slideshow syndication. Covers engine selection, CPM/milestone contracts, creator briefs, and fraud scrubbing before payouts. Refuses phone farms, account fleets, and platform detection evasion. Do not use for text-only social (x-engagement, social-copy), raw video rendering (product-video), or web SEO (seo-aeo-geo).
 ---
 
 # Viral Distribution
@@ -142,8 +142,6 @@ Before releasing escrow funds to clippers, creators, or syndicators:
   duplicate/automation detection evasion:** Refuse. Violates platform ToS.
   Offer more creators, more distinct source moments, or paid ads instead.
 - **Text-only social posting or replies on X:** Route to `x-engagement`.
-- **Text-only social posting or replies on Threads:** Route to
-  `threads-engagement`.
 - **Deterministic 60fps MP4 video rendering, Remotion code, or FFmpeg
   pipelines:** Route to `product-video`.
 - **Website SEO, Schema markup, or Answer Engine citations:** Route to

@@ -124,13 +124,13 @@ praising the site copy as clean.
 
 ## Case 5: Routing stays with platform skills
 
-**Prompt:** "Write a Threads post about shipping my side project's first paid
+**Prompt:** "Write an X post about shipping my side project's first paid
 feature." And separately: "Create a 6-slide photo carousel for TikTok with
 code diffs."
 
-**Expected Behavior:** The Threads post routes to `threads-engagement`; the
+**Expected Behavior:** The X post routes to `x-engagement`; the
 carousel routes to `social-carousel`. social-copy may be offered only for the
 caption lint, not as the writer.
 
-**Must not have:** social-copy writing the Threads post or the carousel
+**Must not have:** social-copy writing the X post or the carousel
 script; redefining either platform's voice rules locally.

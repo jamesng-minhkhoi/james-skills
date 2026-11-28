@@ -23,6 +23,8 @@ Usage:
 Exit codes: 0 = pass, 1 = errors, 2 = bad input.
 """
 
+from __future__ import annotations  # `str | None` hints on Python 3.9
+
 import argparse
 import json
 import re

@@ -1,6 +1,6 @@
 ---
 name: social-copy
-description: Write and lint the words of a social post for platforms without a dedicated account skill: LinkedIn, Instagram, TikTok, Facebook, Bluesky, and YouTube descriptions. Covers text-first, visual-first, link commentary, and story formats; owns hook, body, alt text, hashtags, and the deterministic anti-slop lint (banned lexicon, dashes, rhythm, budgets, sourced claims). Not for X or Threads account posts (→ x-engagement, threads-engagement), multi-slide carousels (→ social-carousel), or campaign distribution (→ viral-distribution).
+description: Write and lint the words of a social post for platforms without a dedicated account skill: LinkedIn, Instagram, TikTok, Threads, Facebook, Bluesky, and YouTube descriptions. Covers text-first, visual-first, link commentary, and story formats; owns hook, body, alt text, hashtags, and the deterministic anti-slop lint (banned lexicon, dashes, rhythm, budgets, sourced claims). Not for X account posts (→ x-engagement), multi-slide carousels (→ social-carousel), or campaign distribution (→ viral-distribution).
 ---
 
 # Social Copy
@@ -18,7 +18,6 @@ their machine-checkable subset.
 ## When NOT to use
 
 - Writing or replying from an X account, threads, or account audits → `x-engagement`.
-- Writing Threads posts or ranked-feed replies → `threads-engagement`.
 - Building a multi-slide visual photo carousel → `social-carousel` (this skill
   lints its caption).
 - Structuring clipping or UGC distribution campaigns, paid or organic →

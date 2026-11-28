@@ -7,7 +7,7 @@ description: Audit, scaffold, and optimize websites, SaaS landing pages, docs si
 
 Optimize any web product, SaaS landing page, documentation site, or GitHub repository for human conversion and 100% machine-readability across Google SEO, Answer Engines (Perplexity, ChatGPT Search, Google AI Overviews), and AI Coding Agents (`llms.txt`).
 
-When NOT to use: organic short-form video distribution (`viral-distribution`), text social (`x-engagement` / `threads-engagement`), product positioning and specs (`product-discovery`), or interface design (`design-uiux`). This skill owns discoverability and machine readability, not the offer.
+When NOT to use: organic short-form video distribution (`viral-distribution`), text social (`x-engagement` / `social-copy`), product positioning and specs (`product-discovery`), or interface design (`design-uiux`). This skill owns discoverability and machine readability, not the offer.
 
 Shared vocabulary: [ontology](../_shared/ontology.md). Use its proof ladder, verdicts, and finding IDs.
 

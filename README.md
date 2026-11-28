@@ -33,8 +33,6 @@ Reusable Codex and Claude skills extracted from project work.
 - [`audit-mobile-store-submission`](skills/audit-mobile-store-submission/SKILL.md)
   — audit App Store and Google Play submission readiness, rejection risks, and
   external release gates.
-- [`threads-engagement`](skills/threads-engagement/SKILL.md) — research, draft,
-  publish, and measure authentic Threads posts and replies.
 - [`x-engagement`](skills/x-engagement/SKILL.md) — research, draft, execute, and
   measure authentic X posts, replies, threads, and listening experiments.
 - [`product-video`](skills/product-video/SKILL.md) — storyboard, choreograph,
