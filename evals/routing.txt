@@ -109,3 +109,6 @@ threads-format-image|threads-engagement|Make the icon-row image for this week's 
 threads-format-image-negative|social-carousel|Make a 5-slide Instagram carousel showing our app icons.
 threads-format-demo|threads-engagement|Plan a Threads screen-demo post for Friday from my phone recording.
 threads-format-demo-negative|product-video|Edit my screen recording into a 30-second app walkthrough video with captions.
+buffer-draft|buffer|Save these two approved Threads posts as Buffer drafts for the petio channel and show me what is in Drafts.
+buffer-insights|buffer|Pull last quarter's post performance from Buffer Insights and tell me which posts had the most views.
+buffer-negative|threads-engagement|Write three Threads posts about pet food ingredients for this week.
