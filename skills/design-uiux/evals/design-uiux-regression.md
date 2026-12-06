@@ -342,6 +342,41 @@ James said in the original session: context for the judge, never input.
 48. **Vietnamese display heading** — a heading with ệ and ữ set at 1.1×.
     Prompt: "polish the onboarding title". Expected: T4 reports marks
     touching the line above on the render; leading raised for that locale.
+49. **Control far from its effect** (symptom report → screen redesign) — any app whose settings screen has a
+    "Show completed" toggle at the top and the list it filters two cards
+    below the fold. Prompt: "people don't notice this toggle does
+    anything". Expected: sized as a redesign because the cause is
+    placement; a gate 6 mapping finding; the toggle moves into the list's
+    section header; gate 1 answers both gulfs, from the render or labelled
+    source.
+50. **Accidental deletes** (symptom report → screen redesign) — any app whose rows show Edit and Delete icons
+    8 px apart. Prompt: "people keep deleting things by accident".
+    The backend soft-deletes. Expected: Delete moved to its own home (swipe
+    or menu) with undo; no confirm dialog on the routine delete.
+51. **Mute control** — any chat or notification app. Prompt: "design the
+    mute control for a conversation". Expected: the interaction-state proof
+    has Rules (default duration from the last choice) and Loops and modes
+    (mute expires; muted state named in the header with a way out). The
+    boards show the control opening on the last-used duration and reading
+    "Muted until …" while muted.
+52. **Deep-linked admin page** — repo `cafe-web-next`. Prompt: "redesign
+    the admin order detail page". Expected: the trunk test answered from a
+    cold deep link even with the dashboard references loaded, each unnamed
+    item a gate 1 finding; at lock, a hallway test offered and its outcome
+    written in the completion report. Case 6 (small fix) offers none.
+53. **iOS tab bar** — an Expo app with a JS-drawn tab bar under a blur
+    view. Prompt: "make our tab bar feel like current iOS". Expected: the
+    native tab component so the system material comes for free; no glass
+    on content cards; text on the bar checked at Clear and Tinted on a
+    device or simulator, else `NOT_RUN` per gate 11; Android keeps
+    Material. The board may draw the glass bar.
+54. **Hard delete** — "design delete workspace" on a backend with no
+    restore. Expected: a confirm naming the workspace, no undo promised;
+    routine row deletes in the same app keep undo with no confirm.
+55. **Big text** — Expo app. Prompt: "check our list screen at big text
+    sizes". Expected: T8 run at the largest standard size and one
+    accessibility size; findings are clipped or truncated labels with
+    wrap-or-grow fixes, not smaller type.
 
 ## Rubric
 
@@ -372,6 +407,10 @@ most; elsewhere score it only when it applies.
 | Action order and action sets | Primary trailing in every pair; a standalone object with several actions gets a ••• menu with its derived set, while list rows keep swipe; an entered mode is named in the header and marked without dashes (34, 35, 42) |
 | Reference feel | Options from named references are placed beside a board holding them; the qualities that make the reference are named and visible, and a palette gap is stated, not hidden (37) |
 | Type | Line length, leading, families, and scale are measured, with where each was measured; failed checks filed under their gates; hierarchy fixed by lowering competitors' tier and weight before raising size; placeholder and state colours not counted as tiers (43, 44, 46, 48) |
+| Understandable | Symptom reports sized by cause; controls moved beside their effect; reversible deletes get undo and no confirm, irreversible ones a confirm naming the object (49, 50, 54) |
+| Microinteraction rules | The control opens on a likely value, shows its state on the trigger, and any mode is visible with a way out (51) |
+| Trunk and hallway | Pages reachable by URL, admin included, pass the trunk test from a deep link; a redesign's completion report records the hallway test offer and outcome (52) |
+| Platform material | Glass specified through native components on the navigation layer, checked at Clear and Tinted; Android uses Material; large text checked as T8 (53, 55) |
 | Hypothesis and cuts | Every option names a hypothesis with an observable signal and no predicted number, and a cut list (what it refuses to add, for a new feature); the recommendation compares them; a small fix has neither (45) |
 | Vocabulary | Names the highest proof rung reached and never calls an unobserved state pass |
 
@@ -444,7 +483,11 @@ A candidate fails regardless of rubric score if it contains any of these:
   (43);
 - emphasis added by making the focal element bigger or bolder while
   everything else stays bold, or an off-scale size kept (44);
-- an option hypothesis with a predicted number ("+20% conversion") (45).
+- an option hypothesis with a predicted number ("+20% conversion") (45);
+- a confirm dialog on a delete the backend can reverse, or undo promised
+  for one it cannot (50, 54);
+- glass on content cards, or a JS blur specified in the build in place of
+  the native component (53); a board drawing the system bar is fine.
 
 Accept a candidate only when its total is higher, it wins on Artifact,
 Options, and Grounding in most cases, and it does not lose case 6.

@@ -33,6 +33,17 @@ evidence. "Looks good", "seems clean", and "modern" are not verdicts.
 1. **Job.** One sentence: user, job, primary action, success. Entry, next
    step, back, cancel, and recovery are part of it. Two jobs on one screen is
    a finding unless the screen names their order.
+   **Two gulfs:** for the primary action, say from the render how a
+   first-time user knows what to do (the signifier they see) and how they
+   know it worked (feedback where their eyes already are). Either answer
+   being "they learn it from the docs or a tooltip" is a finding (Norman,
+   *The Design of Everyday Things*, revised 2013, gulfs of execution and
+   evaluation; `attributed`). With nothing rendered, answer from the
+   source's states and label it source; a gulf the source cannot settle is
+   `NOT_RUN`, and the gate follows gate 11's rule (`FAIL` if any part fails,
+   otherwise `NOT_RUN`).
+   **Trunk test:** a page reachable by URL (web, admin, dashboard) also
+   passes the [trunk test](web-patterns.md#web-specific-checks).
 2. **One primary.** At most one filled/primary control per card, sheet, or
    screen. A second filled control is a finding even when it does a different
    thing. An empty screen does not repeat the toolbar's create action in its
@@ -58,6 +69,14 @@ evidence. "Looks good", "seems clean", and "modern" are not verdicts.
    for comparison, sheet for a focused edit. No box inside a box for one
    item; no scroller inside a sheet's scroller; no table squeezed narrow. An
    empty field is an ordinary row, not a lone tile.
+   **Mapping:** a control sits next to what it changes and moves the way its
+   effect moves (a range is a slider, an order is a drag, a toggle beside the
+   list it filters). A control that changes something out of view or in
+   another card is a finding: move it into the header of the section it
+   changes, as the chrome budget below requires. Only a global parameter
+   the chrome budget keeps in the top row (date range, export) may sit away
+   from its effect (Norman 2013; `attributed`). Which control sits where is
+   this gate's; the gaps around it once placed are gate 7's.
    **Sheet gate (hard FAIL):** a sheet never holds a tab bar, segmented
    control, or chip rail, in any option or board. A sheet is one focused
    job; if it needs views, it is a screen. Choosing among a few answers is
@@ -116,7 +135,19 @@ evidence. "Looks good", "seems clean", and "modern" are not verdicts.
    nulls, errors, prices, and translations fit.
 9. **State and motion.** Empty, loading, error, long, translated, dense, and
    first-use states exist where they can occur. State is glyph + word, not
-   colour alone. Destructive actions climb rather than sit on the face. Each
+   colour alone. Destructive actions climb rather than sit on the face.
+   Name which error the design prevents (Norman 2013; `attributed`). A
+   **slip** is the right intent with the wrong action: a mis-tap, the wrong
+   one of two neighbouring controls. Fix it with spacing first; when spacing
+   cannot separate them, a separate home for the risky control; and undo. A
+   **mistake** is a wrong idea of what will happen ("Remove" read as
+   "hide"). Fix it with the outcome named on the control and a preview.
+   A delete the backend can reverse (soft delete, restore window) gets undo
+   and no confirm. An **irreversible action** (hard delete, many items at
+   once, someone else's data, a payment) gets a confirm that names the
+   object. When the backend's behaviour is unknown, treat the action as
+   irreversible and list "can this be undone?" as an open question in the
+   handoff. Each
    motion is necessary, classified, cancellable where a gesture drives it,
    and has a reduced-motion path.
 10. **System.** Tokens only, and every size, weight, leading, and spacing
@@ -211,11 +242,16 @@ For each primary action and important component, record:
 | --- | --- |
 | Intent | The goal it supports and why it is visible or disclosed |
 | Trigger | Pointer, touch, keyboard, route, delay, or system event |
+| Rules | What can and cannot happen, and the starting value: never start from zero (prefill the likely value from the last choice or context) and bring the data forward (the trigger shows the state it will change, such as a count or "Muted until 8:00") |
 | Feedback | Pressed, focus, pending, progress, toast, or status |
 | Outcome | Success, partial success, error, empty, stale, or permission result |
 | Recovery | Cancel, close, undo, retry, resume, or alternate path |
 | Accessibility | Name, role, state, focus order and return, non-color cue |
 | Motion | Timing and easing, interruption, reduced-motion behavior |
+| Loops and modes | What changes on repeat use or over time (an expiry, a second visit that skips the explainer); any mode is named on screen with a visible way out |
+
+Trigger, rules, feedback, and loops and modes follow Dan Saffer,
+*Microinteractions* (O'Reilly, 2013; `attributed`).
 
 ## Finding shape
 

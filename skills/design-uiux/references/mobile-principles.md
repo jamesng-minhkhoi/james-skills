@@ -65,7 +65,8 @@ Choose the level using:
 
 - **Frequency:** frequent actions should require less discovery.
 - **Consequence:** destructive, irreversible, or safety-critical actions need
-  stronger explicitness and confirmation.
+  stronger explicitness, and undo or a confirm; gate 9 in
+  [critique and proof](critique-and-proof.md) decides which.
 - **Discoverability:** hidden controls need a visible affordance, familiar
   placement, or contextual explanation.
 - **Space and cognitive load:** secondary detail can be deferred when the user
@@ -130,7 +131,8 @@ can explain continuity.
 - Use borders and shadows to communicate grouping or depth. If an effect does
   not improve comprehension, affordance, trust, or personality, remove it.
 - Treat platform conventions as part of the system: safe areas, keyboard,
-  large text, focus, haptics, back behavior, and native sheet semantics.
+  large text (check T8 in [typography](typography.md#checks)), focus,
+  haptics, back behavior, and native sheet semantics.
 
 Platform fidelity is what separates a native app from a web page in a
 wrapper (adapted from Appllama's native fidelity laws, MIT). Specify:
@@ -145,7 +147,20 @@ wrapper (adapted from Appllama's native fidelity laws, MIT). Specify:
 - continuous (squircle) corners on iOS rounded rectangles;
 - numbers formatted like a product (1.4M, 38k, $4.99) and localized dates;
 - haptics as punctuation: a selection tick, a snap, a success or error
-  outcome — one per action, alongside visible feedback, never on scroll.
+  outcome — one per action, alongside visible feedback, never on scroll;
+- on iOS 26 and later, system bars, tab bars, toolbars, and sheets use the
+  Liquid Glass material (Apple, WWDC 2025; `attributed`). Users can make it
+  more opaque: Clear or Tinted from iOS 26.1 (MacRumors, October 2025;
+  `attributed`) and a slider between them in iOS 27 (MacRumors, June 2026;
+  `attributed`). Specify the material through native components (a native
+  tab bar, toolbar, and sheet) rather than a painted blur in the build; a
+  canvas board may still draw the system bar to show it. Keep glass on the
+  navigation layer floating over content, never on content cards, and check
+  text and icons on it at Clear and at Tinted on a device or simulator, per
+  gate 11;
+- Android parity uses Material 3 components with their own shape and motion
+  (Material 3 Expressive, Google, 2025; `attributed`), not iOS glass copied
+  across.
 
 Write consistency down as rules so every screen can be checked against them:
 one accent per role across the app, one neutral temperature (warm or cool),

@@ -19,6 +19,12 @@ control to complete the task.
 
 ## Web-specific checks
 
+- **Trunk test.** Open the page from a deep link, cold. Without scrolling,
+  a visitor can name the site, the page, the major sections, the options at
+  this level, where they are in the hierarchy, and how to search when the
+  product has search (Krug, *Don't Make Me Think, Revisited*, 2014;
+  `attributed`). Each one they cannot name is a gate 1 finding. Admin and
+  dashboard pages take the test too.
 - Use links for navigation and buttons for actions.
 - Preserve URL state for shareable filters, search, sort, pagination, and tabs
   when the product benefits from deep links or browser history.

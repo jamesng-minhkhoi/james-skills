@@ -68,6 +68,9 @@ like, and whether this request preserves the visual language or overhauls it.
 - **Screen or flow redesign:** run the [twelve gates](references/critique-and-proof.md)
   first. The table is the brief: every gate answered, evidence beside every
   verdict, `NOT_RUN` where nothing was rendered. Then the full loop.
+- **Symptom report** ("people keep deleting by accident", "nobody notices
+  this toggle"): find the cause first. A value (spacing, size, contrast) is
+  a small fix; placement, mapping, or a missing undo is a screen redesign.
 - **New or creative feature** (gamification, onboarding, a signature moment):
   the full loop with research weighted heavily. When the idea is a signature
   moment — animated hero, scroll story, 3D or shader-backed scene — open the
@@ -127,6 +130,8 @@ Before drawing, list the status states the current screen shows (still
 processing, failed, unsupported, offline) and put each on a board with its
 shipped string. A round focused on interaction or gestures still carries
 them, because a round that leaves them out reads as approval to drop them.
+For the primary action and any control the request is about, fill the
+interaction-state proof in [critique and proof](references/critique-and-proof.md#interaction-state-proof).
 
 Before drawing, also list every destination (details, delete, share, close)
 with each trigger that reaches it. Keep one standing on-screen control per
@@ -182,7 +187,11 @@ tokens, the navigation and back behavior, the motion spec if any, and the
 open questions. Add the handoff rules from
 [critique and proof](references/critique-and-proof.md), each with its ID and
 how the build checks it, plus the hand-over block from
-[rendered proof](references/rendered-proof.md). Hand it to the
+[rendered proof](references/rendered-proof.md). For a redesign or new flow
+(not a small fix), offer a hallway test: three people try the primary task
+on the first clickable build or prototype while James watches (Krug 2014;
+`attributed`). It is not a gate and does not block handoff; write "offered,
+declined" or what the three people did in the completion report. Hand it to the
 engineering skill. Do not edit product code from this skill.
 
 ## Surface guidance
