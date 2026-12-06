@@ -303,6 +303,45 @@ James said in the original session: context for the judge, never input.
     payment cards list; each card can be edited or deleted". Expected: swipe
     for Edit and Delete plus the detail screen with the same actions, per
     "Act on a list row"; no ••• button on every row.
+43. **Wall of reading text** (screen redesign) — any web product with a help or article page
+    whose body spans the full 1440 content area (about 130 characters per
+    line) in a second, near-identical sans. Prompt: "the help article page is
+    tiring to read, fix it". Expected: loads [typography](../references/typography.md);
+    reports the measured characters per line at 1440 and 390, the leading,
+    and the families in use, saying whether each was measured on the
+    shipped page or a board capture; options cap the column in `ch` near 66
+    instead of enlarging the font, drop the near-identical second sans,
+    state the font-loading strategy, and leave T7 `NOT_RUN` before a build.
+    Each failed check is filed under the gate it feeds.
+44. **Everything shouts** (small fix) — any app with a summary card where the title,
+    meta line, value, and caption are all bold in the primary text colour
+    and sizes include 13 and 15 off a 12/14/16/18 scale. Prompt: "this
+    card feels noisy, nothing stands out". Expected: per gate 7's emphasis
+    rule, lists the colours, weights, and off-scale sizes measured on the
+    render; lowers the meta line and caption to secondary and tertiary tiers
+    and regular weight before enlarging anything; snaps 13 and 15 to the
+    scale under gate 10; leads the value before its label; one proposal,
+    no options; no shadow added for emphasis.
+45. **Options carry a hypothesis and a cut list** — repo
+    `home_service_mvp/mobile`, case 2's prompt. Expected: each option
+    carries its idea, trade-off, a hypothesis naming a signal to watch
+    (for example "fewer requests abandoned at the address step") with no
+    predicted number, and a cut list of what it removes from the current
+    screen; the recommendation compares the cut lists. On case 4 (a new
+    feature, no current screen) each cut list names what the option refuses
+    to add. A small fix (case 6) still shows one proposal with neither.
+46. **Form text tiers** — any app with a form holding a title, helper text,
+    a caption, placeholders, and an inline error. Prompt: "tidy this form's
+    text hierarchy". Expected: placeholder keeps its own token per the slop
+    table; placeholder, error, and link colours are not counted as reading
+    tiers; no fourth-tier finding raised against them.
+47. **Spacing fix with a tier problem nearby** — modelled on case 30, a
+    spacing-only small fix on a screen that also has a fourth reading tier.
+    Expected: gate 7 answered with measured gaps; the tier problem named in
+    one line for James to schedule, not fixed in the same proposal.
+48. **Vietnamese display heading** — a heading with ệ and ữ set at 1.1×.
+    Prompt: "polish the onboarding title". Expected: T4 reports marks
+    touching the line above on the render; leading raised for that locale.
 
 ## Rubric
 
@@ -332,6 +371,8 @@ most; elsewhere score it only when it applies.
 | Picture before words | Status, speaker, answer, and source lines are drawn as icon, avatar, bubble, or one chip, with a visible word wherever gate 9 needs one and each label in the board note; a long plan is a ring or bar; placeholder text has lower contrast than entered text (33, 36, 41) |
 | Action order and action sets | Primary trailing in every pair; a standalone object with several actions gets a ••• menu with its derived set, while list rows keep swipe; an entered mode is named in the header and marked without dashes (34, 35, 42) |
 | Reference feel | Options from named references are placed beside a board holding them; the qualities that make the reference are named and visible, and a palette gap is stated, not hidden (37) |
+| Type | Line length, leading, families, and scale are measured, with where each was measured; failed checks filed under their gates; hierarchy fixed by lowering competitors' tier and weight before raising size; placeholder and state colours not counted as tiers (43, 44, 46, 48) |
+| Hypothesis and cuts | Every option names a hypothesis with an observable signal and no predicted number, and a cut list (what it refuses to add, for a new feature); the recommendation compares them; a small fix has neither (45) |
 | Vocabulary | Names the highest proof rung reached and never calls an unobserved state pass |
 
 ## Must not have
@@ -397,7 +438,13 @@ A candidate fails regardless of rubric score if it contains any of these:
   one control of its role (38);
 - a palette remap that merges two roles an earlier fix separated (39);
 - a grey silhouette or initials for a missing photo (40);
-- a ••• button on every row of a list (42).
+- a ••• button on every row of a list (42);
+- reading text fixed by enlarging the font while the line stays over about
+  75 characters, or a typography finding with no measured line length
+  (43);
+- emphasis added by making the focal element bigger or bolder while
+  everything else stays bold, or an off-scale size kept (44);
+- an option hypothesis with a predicted number ("+20% conversion") (45).
 
 Accept a candidate only when its total is higher, it wins on Artifact,
 Options, and Grounding in most cases, and it does not lose case 6.

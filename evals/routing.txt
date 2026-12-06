@@ -107,3 +107,5 @@ threads-format-demo-negative|product-video|Edit my screen recording into a 30-se
 buffer-draft|buffer|Save these two approved Threads posts as Buffer drafts for the petio channel and show me what is in Drafts.
 buffer-insights|buffer|Pull last quarter's post performance from Buffer Insights and tell me which posts had the most views.
 buffer-negative|social-copy|Write three Threads posts about pet food ingredients for this week.
+read-tiring|design-uiux|The help article page is tiring to read, fix it.
+read-value|frontend-web-engineering|Change the help article body max-width to 66ch.

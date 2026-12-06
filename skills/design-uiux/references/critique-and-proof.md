@@ -90,6 +90,24 @@ evidence. "Looks good", "seems clean", and "modern" are not verdicts.
    buttons, the places beside them keep their own shape (for example round
    buttons with the label underneath), and a gap or hairline separates the
    two groups.
+   **Emphasis by contrast:** the focal element wins because the rest steps
+   back, not because it grows. Set hierarchy with weight and colour tier
+   first and size last (Wathan and Schoger, *Refactoring UI*, 2018;
+   `attributed`). Reading text uses at most three colour tiers from tokens
+   (primary, secondary, tertiary) and two or three weights per screen.
+   Placeholder, error, link, disabled, and on-accent text keep their own
+   tokens and do not count as tiers. When two
+   elements compete, lower the one that matters less (a lighter tier, a
+   regular weight) before enlarging the other. A value shown with a label
+   leads with the value ("12 orders", not "Orders: 12") unless the label is
+   what is scanned. Measure on the render: list the reading-text colours and
+   weights in use. A fourth reading tier or a card where every line is bold
+   is a finding; an off-scale value is gate 10's. On a spacing small fix,
+   name a tier or weight problem in one line for James to schedule rather
+   than fixing it there. When an option changes the type family or scale, or
+   the screen is long-form reading, also load [typography](typography.md).
+   Depth stays with the slop table: this rule is about type and colour, not
+   shadows.
    **Time-to-first-figure:** primary business metrics or status must be visible
    above the fold on entry without initial scrolling.
 8. **Words.** Labels are at most four words in English and five in the
@@ -101,7 +119,9 @@ evidence. "Looks good", "seems clean", and "modern" are not verdicts.
    colour alone. Destructive actions climb rather than sit on the face. Each
    motion is necessary, classified, cancellable where a gesture drives it,
    and has a reduced-motion path.
-10. **System.** Tokens only: no raw palette for semantic colour, no unitless
+10. **System.** Tokens only, and every size, weight, leading, and spacing
+    value on the project's scale (an off-scale 13 or 15 is a finding): no
+    raw palette for semantic colour, no unitless
     line-height, no shadowed spacing token, no sub-12px text outside a
     documented exception. Run the project's guards and cite their output.
 11. **Touch, platform, and access.** 44px targets on coarse pointers, 16px

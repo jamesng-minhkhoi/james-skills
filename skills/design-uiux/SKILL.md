@@ -51,7 +51,8 @@ like, and whether this request preserves the visual language or overhauls it.
 
 ### 2. Size the request
 
-- **Small fix** (one inconsistency, spacing, radius, a label): sweep every
+- **Small fix** (one inconsistency, spacing, radius, a label, a text tier or
+  size): sweep every
   screen and sub-screen the request names, and every shared component they
   render, and list each instance with its file and value. Fix values, not
   structure: if the real cause is structural, say so in one line and leave
@@ -96,9 +97,13 @@ placeholder boxes, or invented formats. Options must differ in idea, such as
 structure, focal point, or interaction model, not just in color or spacing.
 When James asks for "entire redesign options", at least one option must
 rethink the structure. Each option gets one line on its idea and its
-trade-off. When the request is about a flow (onboarding, sign-in, a
+trade-off, one hypothesis line ("we believe [change] makes [user]
+[behaviour], seen in [signal]": a signal to watch, never a predicted number;
+the metric belongs to `product-discovery`), and a cut list of what it
+removes from the current screen (a new feature: what it refuses to add). A
+small fix has no options and skips both. When the request is about a flow (onboarding, sign-in, a
 wizard), each option includes its navigation map: the steps, what kind of
-screen each is, and what back does. End with a recommendation and why. Then **stop and wait for the
+screen each is, and what back does. End with a recommendation and why, comparing what each option cuts. Then **stop and wait for the
 pick**. Do not build, and do not polish all of them.
 
 When the options come from named references, place each one on the canvas
@@ -197,6 +202,7 @@ Load only what the request needs.
 | One short line that is said or announced (mascot bubble, assistant greeting, caption) | [text focus-in](references/library/signature-motion/07-text-focus-in.md): the whole line goes from blurred to sharp in one motion; never stagger its words |
 | A celebration: confetti, party popper, milestone alert, birthday or anniversary | [celebration moments](references/library/signature-motion/08-celebration-moments.md): earn it (real, owned, rare, once, never grief), pick the tier's treatment, pieces made of the brand on their own layer |
 | Surface feels flat, empty, or needs a background (any surface) | [background textures](references/background-textures.md): 22 options, each with its job, cheap build, and failure mode |
+| An option changes the type family or scale, or the screen is long-form reading (article, help, legal, long description) | [typography](references/typography.md): roles, scale, measure, leading, loading, large text, checks T1–T8 |
 | Redesign diagnosis, or any review before showing or handing off | [critique and proof](references/critique-and-proof.md) (the twelve gates) |
 
 ## Rules that hold everywhere

@@ -29,6 +29,9 @@ typography, art direction, and composition—not random novelty.
 
 ## Typography and content fit
 
+When the page changes the type family or scale, or carries long-form reading,
+load [typography](typography.md) for scale, measure, leading, and font loading.
+
 - Use a small set of semantic roles with a clear reading hierarchy.
 - Protect readable line length and avoid headings whose line breaks change the
   promise at common widths.
