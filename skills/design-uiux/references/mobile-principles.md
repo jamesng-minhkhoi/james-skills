@@ -131,8 +131,12 @@ can explain continuity.
 - Use borders and shadows to communicate grouping or depth. If an effect does
   not improve comprehension, affordance, trust, or personality, remove it.
 - Treat platform conventions as part of the system: safe areas, keyboard,
-  large text (check T8 in [typography](typography.md#checks)), focus,
-  haptics, back behavior, and native sheet semantics.
+  large text, focus, haptics, back behavior, and native sheet semantics.
+- Large text: when a screen's text or layout changes, render it at the
+  largest standard Dynamic Type or font-scale size and one accessibility
+  size. Rows grow, labels wrap instead of truncating, and the primary action
+  stays reachable; never shrink type to fit. This is check T8, reported
+  under gate 11.
 
 Platform fidelity is what separates a native app from a web page in a
 wrapper (adapted from Appllama's native fidelity laws, MIT). Specify:

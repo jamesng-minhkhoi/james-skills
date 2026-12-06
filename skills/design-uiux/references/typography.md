@@ -111,10 +111,9 @@ engineering.
 
 ## Large text and languages
 
-- **Mobile:** render the screen at the platform's largest standard text size
-  and at one accessibility size (iOS Dynamic Type, Android font scale). Rows
-  grow taller, labels wrap instead of truncating, and the primary action
-  stays reachable. A fixed-height row that clips at large text is a finding.
+- **Mobile:** owned by [mobile principles](mobile-principles.md#visual-language)
+  (largest standard size plus one accessibility size). A fixed-height row
+  that clips at large text is a finding.
 - **Web:** 200% zoom without loss of content or function (WCAG 2.1 SC 1.4.4)
   and the text-spacing overrides of SC 1.4.12 (line height 1.5×, paragraph
   spacing 2×, letter spacing 0.12×, word spacing 0.16×) without clipping

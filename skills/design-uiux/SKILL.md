@@ -69,8 +69,9 @@ like, and whether this request preserves the visual language or overhauls it.
   first. The table is the brief: every gate answered, evidence beside every
   verdict, `NOT_RUN` where nothing was rendered. Then the full loop.
 - **Symptom report** ("people keep deleting by accident", "nobody notices
-  this toggle"): find the cause first. A value (spacing, size, contrast) is
-  a small fix; placement, mapping, or a missing undo is a screen redesign.
+  this toggle"): find the cause first. One value (spacing, size, contrast)
+  is a small fix. Placement, mapping, a missing undo, a destructive control
+  on a row's face, a family change, or more than one cause is a redesign.
 - **New or creative feature** (gamification, onboarding, a signature moment):
   the full loop with research weighted heavily. When the idea is a signature
   moment — animated hero, scroll story, 3D or shader-backed scene — open the
@@ -189,9 +190,11 @@ open questions. Add the handoff rules from
 how the build checks it, plus the hand-over block from
 [rendered proof](references/rendered-proof.md). For a redesign or new flow
 (not a small fix), offer a hallway test: three people try the primary task
-on the first clickable build or prototype while James watches (Krug 2014;
-`attributed`). It is not a gate and does not block handoff; write "offered,
-declined" or what the three people did in the completion report. Hand it to the
+on the first clickable build or prototype while James watches (three users
+per round is Krug's number, *Don't Make Me Think, Revisited*, 2014;
+`attributed`). It is not a gate and does not block handoff; the completion
+report says "offered, declined", "offered, accepted, `NOT_RUN` until a
+clickable build", or what the three people did. Hand it to the
 engineering skill. Do not edit product code from this skill.
 
 ## Surface guidance
@@ -211,7 +214,7 @@ Load only what the request needs.
 | One short line that is said or announced (mascot bubble, assistant greeting, caption) | [text focus-in](references/library/signature-motion/07-text-focus-in.md): the whole line goes from blurred to sharp in one motion; never stagger its words |
 | A celebration: confetti, party popper, milestone alert, birthday or anniversary | [celebration moments](references/library/signature-motion/08-celebration-moments.md): earn it (real, owned, rare, once, never grief), pick the tier's treatment, pieces made of the brand on their own layer |
 | Surface feels flat, empty, or needs a background (any surface) | [background textures](references/background-textures.md): 22 options, each with its job, cheap build, and failure mode |
-| An option changes the type family or scale, or the screen is long-form reading (article, help, legal, long description) | [typography](references/typography.md): roles, scale, measure, leading, loading, large text, checks T1–T8 |
+| An option changes the type family or scale, the screen is long-form reading (article, help, legal, long description), or a heading is set in a script with stacked diacritics (Vietnamese) | [typography](references/typography.md): roles, scale, measure, leading, loading, large text, checks T1–T8 |
 | Redesign diagnosis, or any review before showing or handing off | [critique and proof](references/critique-and-proof.md) (the twelve gates) |
 
 ## Rules that hold everywhere

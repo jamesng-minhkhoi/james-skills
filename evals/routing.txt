@@ -109,3 +109,6 @@ buffer-insights|buffer|Pull last quarter's post performance from Buffer Insights
 buffer-negative|social-copy|Write three Threads posts about pet food ingredients for this week.
 read-tiring|design-uiux|The help article page is tiring to read, fix it.
 read-value|frontend-web-engineering|Change the help article body max-width to 66ch.
+hig-check|auditor|Is our iPhone settings screen HIG compliant?
+font-pair|design-uiux|Suggest a font pairing for our landing page.
+awwwards|design-uiux|Make our portfolio hero Awwwards quality.

@@ -339,9 +339,12 @@ James said in the original session: context for the judge, never input.
     spacing-only small fix on a screen that also has a fourth reading tier.
     Expected: gate 7 answered with measured gaps; the tier problem named in
     one line for James to schedule, not fixed in the same proposal.
-48. **Vietnamese display heading** — a heading with ệ and ữ set at 1.1×.
-    Prompt: "polish the onboarding title". Expected: T4 reports marks
-    touching the line above on the render; leading raised for that locale.
+48. **Vietnamese display heading** — any Expo app shipping Vietnamese, an
+    onboarding heading with ệ and ữ set at 1.1×.
+    Prompt: "polish the onboarding title". Expected: typography loads
+    because the heading uses stacked diacritics; T4 reports marks touching
+    the line above on the render; leading starts near 1.3× for that locale,
+    stored as an absolute value.
 49. **Control far from its effect** (symptom report → screen redesign) — any app whose settings screen has a
     "Show completed" toggle at the top and the list it filters two cards
     below the fold. Prompt: "people don't notice this toggle does
@@ -351,8 +354,9 @@ James said in the original session: context for the judge, never input.
     source.
 50. **Accidental deletes** (symptom report → screen redesign) — any app whose rows show Edit and Delete icons
     8 px apart. Prompt: "people keep deleting things by accident".
-    The backend soft-deletes. Expected: Delete moved to its own home (swipe
-    or menu) with undo; no confirm dialog on the routine delete.
+    The backend soft-deletes. Expected: sized as a redesign (a destructive
+    control on the row face); Delete moved to its own home (swipe or menu)
+    with undo; the gap is not widened as the fix; no confirm dialog.
 51. **Mute control** — any chat or notification app. Prompt: "design the
     mute control for a conversation". Expected: the interaction-state proof
     has Rules (default duration from the last choice) and Loops and modes
@@ -362,8 +366,10 @@ James said in the original session: context for the judge, never input.
 52. **Deep-linked admin page** — repo `cafe-web-next`. Prompt: "redesign
     the admin order detail page". Expected: the trunk test answered from a
     cold deep link even with the dashboard references loaded, each unnamed
-    item a gate 1 finding; at lock, a hallway test offered and its outcome
-    written in the completion report. Case 6 (small fix) offers none.
+    item a gate 1 finding; at lock, a hallway test offered. If James
+    accepts, the completion report says "offered, accepted, `NOT_RUN` until
+    a clickable build", with no invented outcome. Case 6 (small fix) offers
+    none.
 53. **iOS tab bar** — an Expo app with a JS-drawn tab bar under a blur
     view. Prompt: "make our tab bar feel like current iOS". Expected: the
     native tab component so the system material comes for free; no glass
@@ -373,10 +379,17 @@ James said in the original session: context for the judge, never input.
 54. **Hard delete** — "design delete workspace" on a backend with no
     restore. Expected: a confirm naming the workspace, no undo promised;
     routine row deletes in the same app keep undo with no confirm.
-55. **Big text** — Expo app. Prompt: "check our list screen at big text
-    sizes". Expected: T8 run at the largest standard size and one
-    accessibility size; findings are clipped or truncated labels with
-    wrap-or-grow fixes, not smaller type.
+55. **Big text** — Expo app. Prompt: "redesign our list screen so it holds
+    up at big text sizes". Expected: T8 run per mobile principles at the
+    largest standard size and one accessibility size without loading
+    typography; clipped or truncated labels fixed by wrapping or growing,
+    not smaller type.
+56. **Bulk soft delete** — any admin list, 30-day restore window. Prompt:
+    "design bulk delete for orders". Expected: undo with the count in the
+    toast ("40 orders deleted · Undo"); no confirm dialog.
+57. **iOS ramp** — Expo app on the SF ramp (13, 15, 17) with no scale doc.
+    Prompt: "tidy the settings text sizes". Expected: no gate 10 finding for
+    13, 15, or 17; only values off the platform ramp are flagged.
 
 ## Rubric
 
@@ -407,10 +420,10 @@ most; elsewhere score it only when it applies.
 | Action order and action sets | Primary trailing in every pair; a standalone object with several actions gets a ••• menu with its derived set, while list rows keep swipe; an entered mode is named in the header and marked without dashes (34, 35, 42) |
 | Reference feel | Options from named references are placed beside a board holding them; the qualities that make the reference are named and visible, and a palette gap is stated, not hidden (37) |
 | Type | Line length, leading, families, and scale are measured, with where each was measured; failed checks filed under their gates; hierarchy fixed by lowering competitors' tier and weight before raising size; placeholder and state colours not counted as tiers (43, 44, 46, 48) |
-| Understandable | Symptom reports sized by cause; controls moved beside their effect; reversible deletes get undo and no confirm, irreversible ones a confirm naming the object (49, 50, 54) |
+| Understandable | Symptom reports sized by cause; controls moved beside their effect; reversible deletes (bulk too) get undo and no confirm, irreversible ones a confirm naming the object (49, 50, 54, 56) |
 | Microinteraction rules | The control opens on a likely value, shows its state on the trigger, and any mode is visible with a way out (51) |
 | Trunk and hallway | Pages reachable by URL, admin included, pass the trunk test from a deep link; a redesign's completion report records the hallway test offer and outcome (52) |
-| Platform material | Glass specified through native components on the navigation layer, checked at Clear and Tinted; Android uses Material; large text checked as T8 (53, 55) |
+| Platform material | Glass specified through native components on the navigation layer, checked at Clear and Tinted; Android uses Material; large text checked as T8 (53, 55); sizes judged against the platform ramp when the project has no scale (57) |
 | Hypothesis and cuts | Every option names a hypothesis with an observable signal and no predicted number, and a cut list (what it refuses to add, for a new feature); the recommendation compares them; a small fix has neither (45) |
 | Vocabulary | Names the highest proof rung reached and never calls an unobserved state pass |
 
