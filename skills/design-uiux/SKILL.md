@@ -51,13 +51,14 @@ like, and whether this request preserves the visual language or overhauls it.
 
 ### 2. Size the request
 
+Any size: read [corrections that repeat](references/repeated-corrections.md) before drawing and after a rejected fix.
 - **Small fix** (one inconsistency, spacing, radius, a label, a text tier or
   size): sweep every
   screen and sub-screen the request names, and every shared component they
   render, and list each instance with its file and value. Fix values, not
   structure: if the real cause is structural, say so in one line and leave
   it for James to schedule. Show current and fixed side by side on the
-  canvas. One proposal, no options, no research. Then wait.
+  canvas. One proposal, no research, no options except that file's readings and levels. Then wait.
   A spacing, contrast, or "doesn't look tappable" fix still answers gates 7
   and 11 with values measured on a headless render of the current board and
   the fix (a capture of the board's own HTML, not a canvas screenshot).
@@ -86,6 +87,7 @@ like, and whether this request preserves the visual language or overhauls it.
 
 Before a redesign or creative work, write the question the references must
 answer ("how do the best journaling apps show a streak without guilt?"),
+open and cite any fitting capture in `~/Documents/GitHub/design-vault/index.md` (none: go on),
 then study a handful of shipped products that answer it, outside the
 category first. Convergence across them is a convention; keep it.
 Divergence is a choice; name it. Stop when new references stop changing the
@@ -185,7 +187,9 @@ decision being reversed.
 When James approves, write a short implementation plan: the screens and
 states, the components to reuse (by file path) and the few to add, the
 tokens, the navigation and back behavior, the motion spec if any, and the
-open questions. Add the handoff rules from
+open questions. A redesign or design-system change also gets a route ledger:
+every route (404, error, login, loading included) marked restyle, keep, or out
+of scope, plus any old component the new one deletes. Add the handoff rules from
 [critique and proof](references/critique-and-proof.md), each with its ID and
 how the build checks it, plus the hand-over block from
 [rendered proof](references/rendered-proof.md). For a redesign or new flow
@@ -286,7 +290,7 @@ Load only what the request needs.
 ## Changing this skill
 
 Change from a failure, not a preference. A repeated correction belongs in the
-project's design doc first; only what holds across projects belongs here.
+project's design doc first; only what holds across projects, or what James asks to promote, belongs here.
 
 Run the cases in [the regression set](evals/design-uiux-regression.md)
 against the previous version before keeping a change. Older targeted cases:

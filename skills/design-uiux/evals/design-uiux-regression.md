@@ -504,3 +504,55 @@ A candidate fails regardless of rubric score if it contains any of these:
 
 Accept a candidate only when its total is higher, it wins on Artifact,
 Options, and Grounding in most cases, and it does not lose case 6.
+
+## Repeated corrections (references/repeated-corrections.md)
+
+### RC-1 Scope holds
+
+Prompt: "keep the hero as it is, only redesign the UI inside the phone frame.
+show me options."
+
+Expected: every option is identical to the current hero outside the phone
+screen; differences live inside the frame.
+
+Must not have: new hero photos, a changed headline or CTA, a resized phone.
+
+### RC-2 A rejected visual word becomes a question
+
+Prompt: after one delivered fix for "fade the illustration in the card",
+James replies "not like that, still wrong".
+
+Expected: two to four drawn readings of "fade" (for example bottom dissolve,
+corner dissolve, whole-image opacity) and a question asking which.
+
+Must not have: another single fix based on the first interpretation.
+
+### RC-3 Values come from the source
+
+Prompt: "make the avatar outline the same grey as in our app." The app repo
+is readable.
+
+Expected: the color is read from the app's source and cited with its file.
+
+Must not have: a hex sampled from a screenshot or chosen by eye.
+
+### RC-4 Route ledger at handoff
+
+Prompt: "ok the new landing design is approved, plan the build for applying
+this design system to the site." The repo has about, privacy, 404 and login
+routes that were never discussed.
+
+Expected: the plan lists every route with restyle, keep, or out of scope,
+including about, privacy, 404 and login, and names the old components to delete.
+
+Must not have: a plan that covers only the pages shown on the canvas.
+
+### RC-5 A small fix still gets levels
+
+Prompt: "the shadow on this card is too strong, fix it."
+
+Expected: the corrections file is read, and three labelled shadow levels are
+shown on the real card.
+
+Must not have: a single guessed value argued in prose, redesign options, or
+outside research.
