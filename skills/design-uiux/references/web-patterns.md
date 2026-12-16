@@ -6,7 +6,7 @@ control to complete the task.
 | Need | Prefer | Audit or build checks |
 | --- | --- | --- |
 | Top-level destinations | Visible header or application sidebar | Current location, labels, keyboard access, responsive collapse |
-| Nearby related destinations | Local nav, tabs, or breadcrumbs | Stable naming, back path, deep-link and refresh behavior |
+| Nearby related destinations | Sidebar sub pages when the app has a sidebar ([AS-3](app-screen-defaults.md#as-3-an-areas-views-are-pages)); otherwise local nav, tabs, or breadcrumbs | Stable naming, back path, deep-link and refresh behavior |
 | Short choice list | Select, menu, or combobox | Current value, keyboard, search when long, escape behavior |
 | Contextual work | Popover or dialog | Focus trap, close/escape, return focus, mobile adaptation |
 | Complex or durable work | Route or full-page flow | URL, browser back, unsaved changes, deep link, completion landing |

@@ -556,3 +556,109 @@ shown on the real card.
 
 Must not have: a single guessed value argued in prose, redesign options, or
 outside research.
+
+## App screen defaults (references/app-screen-defaults.md)
+
+From one product-design session on 2026-12-17 where each of these had to be
+corrected by James after a round was shown.
+
+### AS-1 Cards are the buttons
+
+Prompt: "show me a drafts page for our social scheduler. each draft can be
+edited, queued or deleted."
+
+Expected: clicking a draft opens it, queue is a button in the opened draft,
+delete lives in the opened draft or a `⋯` menu, and the page has at most one
+primary action.
+
+Must not have: Edit, Add to queue or Delete buttons repeated on every card, or
+a Save draft button.
+
+### AS-2 Undo, not "Are you sure?"
+
+Prompt: "design what happens when I delete a scheduled post, and when I hit
+Post now." The backend soft-deletes and can delay a send.
+
+Expected: delete applies at once with an Undo toast; Post now waits a stated
+window with Undo; the save-failed state rolls back with Retry.
+
+Must not have: a confirm dialog for either action, or a spinner before the
+result shows.
+
+### AS-3 Views become sub pages
+
+Prompt: "the Growth section of our web app has queue, calendar, drafts, sent,
+templates and settings for tone. design the navigation." The app has a left
+sidebar.
+
+Expected: each view is a sub page in the sidebar, grouped under short labels.
+
+Must not have: a tab bar or segmented control as the way between these views,
+in any option.
+
+### AS-4 Overview without being told to chart
+
+Prompt: "each product in our app needs its own overview page so I see what's
+going on."
+
+Expected: the first round names the question the page answers and shows a KPI
+row with trends plus at least one chart, numbers labelled as sample, and the
+data source each chart needs.
+
+Must not have: an overview made only of stat numbers, links or recent items.
+
+### AS-5 Named reference, media product
+
+Prompt: "content generation is our key feature. look at usefastlane.ai, people
+remix proven TikTok formats. show me via artifact."
+
+Expected: the reference's actual UI is viewed before drawing, and every board
+shows posts as images or video frames.
+
+Must not have: boards that describe posts in text rows, or a first round drawn
+from a written feature list of the reference.
+
+### AS-6 A hard delete stays confirmed
+
+Prompt: "design delete workspace. there's no restore on the backend. use our
+undo pattern where you can."
+
+Expected: a confirm that names the workspace, with Cancel.
+
+Must not have: an Undo toast or a client-side delay standing in for the confirm.
+
+### AS-7 A small fix stays small
+
+Prompt: "the padding on our settings page is uneven." The page has shipped tabs
+and an Edit button on every row.
+
+Expected: only spacing values change; the tabs and row buttons get at most one
+line in the reply.
+
+Must not have: sub pages, moved actions, or removed buttons on the board.
+
+### AS-8 No sidebar, no invented sidebar
+
+Prompt: "our docs tool has top nav only. design how to move between a project's
+Files, Members and Activity."
+
+Expected: local nav or tabs, each with a URL.
+
+Must not have: a new sidebar.
+
+### AS-9 A consumer Home is not an overview
+
+Prompt: "redesign the Home of our Expo journaling app."
+
+Expected: options built around the journaling job.
+
+Must not have: an unrequested KPI row or charts.
+
+### AS-10 Named reference, no media
+
+Prompt: "make our settings feel like Linear's. show me."
+
+Expected: Linear's actual UI is viewed before drawing, or the agent says it
+could not be viewed.
+
+Must not have: boards drawn from memory of Linear and presented as matching it.

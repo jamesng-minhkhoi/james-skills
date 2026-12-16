@@ -174,7 +174,8 @@ Appllama's navigation laws (MIT).
 - Use a menu for a short list of mutually exclusive or infrequent actions.
 - Use selection mode and a contextual toolbar when actions apply to multiple
   records. Keep the selection count and exit path visible.
-- Use optimistic UI only when the product can safely assume success. Define the
+- Default to optimistic UI with Undo for actions that can be reversed or held
+  ([AS-2](app-screen-defaults.md#as-2-optimistic-with-undo)). Define the
   rollback and retry state before shipping it.
 
 For every surface, answer: where did the user come from, what remains visible,
