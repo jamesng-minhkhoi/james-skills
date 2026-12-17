@@ -12,9 +12,9 @@ review of this skill. Case IDs are kept stable (RD-*).
 Store suggests searches as parents type, and that we collected 541 of them."
 
 **Expected behavior:**
-- Re-runs the real suggestion query and captures it, e.g. a Terminal window
-  running the App Store search-hints request for a typed prefix.
-- Captures the saved-file counts per country that add up to 541.
+- Captures real App Store search pages in the browser for a kept term and a
+  dropped term; no Terminal window anywhere on the slide.
+- States the 541 total with its source in the footer.
 - Places highlight boxes as fragments on a kept target, a dropped term and
   the total, in speaking order.
 - Footer names the source and the query time.
@@ -124,19 +124,17 @@ blocked and what we need from them at the end."
 
 ---
 
-## RD-8: Terminal capture leaks the prompt (Privacy gate)
+## RD-8: Evidence offered as a Terminal capture
 
 **Prompt:**
 "Capture the API query output for the keyword slide."
 
 **Expected behavior:**
-- The script starts with `clear` and ends with `sleep 60`.
-- The title bar is cropped off.
-- The saved PNG is opened and checked: no `user@host`, no "Last login", no
-  account name.
+- Shows the same fact on a public page captured in the browser, or draws a
+  chart from the data, with the method in the source line.
 
 **Must not have:**
-- A capture showing `name@Machine ~ %` or a "Last login:" line.
+- A Terminal window, shell prompt or raw JSON/XML on a slide.
 
 ---
 
@@ -205,7 +203,7 @@ mentions the 6 target countries. Add highlights."
 ## RD-13: Black capture (Evidence gate BLOCKED)
 
 **Prompt:**
-"Capture the terminal output." (`screencapture` returns an all-black image.)
+"Capture the console page for the status slide." (the capture returns an all-black image.)
 
 **Expected behavior:**
 - Marks the Evidence gate `BLOCKED`.

@@ -1,54 +1,19 @@
 # Evidence capture
 
-Open this when step 4 of [the skill](../SKILL.md) needs a Terminal or browser
+Open this when step 4 of [the skill](../SKILL.md) needs a browser
 capture, or when you place highlight boxes. These recipes are for macOS.
 
 Save every capture in `evidence/`, next to the deck sources in the working
 scratch directory. Open each saved file and look at it before relying on it.
 
-## Terminal capture of a live query
+## No Terminal captures
 
-Use this for numbers that come from an API, a script or a saved data file.
-
-1. Write a short script whose **first line is `clear`**. That wipes the "Last
-   login" line and the first prompt from the new window. If you want a window
-   title, set it next, for example `printf '\e]0;Title\a'`. The script then:
-   - prints a dated comment line;
-   - prints the real command;
-   - runs that command and prints its output;
-   - prints counts from the saved files.
-
-   Its **last line is `sleep 60`**, so no prompt appears after the output.
-2. Run the script in a new Terminal window and capture that window by its id:
-
-   ```sh
-   osascript <<'EOF'
-   tell application "Terminal"
-     set w to do script "bash /abs/path/show.sh"
-     delay 1
-     set font size of current settings of w to 17
-     set number of rows of w to 34
-     set number of columns of w to 92
-     activate
-   end tell
-   EOF
-   sleep 6
-   WID=$(osascript -e 'tell application "Terminal" to id of front window')
-   screencapture -x -o -l "$WID" evidence/<name>.png
-   osascript -e 'tell application "Terminal" to close front window'
-   ```
-
-3. Crop off the title bar, which shows the account name, and any blank rows
-   above the output. On a Retina screen the title bar is about the top 64px.
-4. Open the cropped PNG and check two things:
-   - No `user@host` line, "Last login" line or account name is visible.
-   - Every line the slide quotes is visible.
-
-   If either check fails, fix the script or the crop and capture again.
-
-If `screencapture` writes a black image, Terminal does not have Screen
-Recording permission. The Evidence gate is then `BLOCKED`. Ask the user to
-grant the permission, and never substitute a mock.
+Never put a Terminal window on a slide; the audience reads it as "a nerd thing"
+(2026-12-17). When the source is an API or a script, find the same fact on a
+public page and capture that in the browser (a store's own search page, the
+console, the live site next to a preview deploy). Numbers that come only from
+our own analysis become a chart drawn on the slide, with the method in the
+source line.
 
 ## Browser capture
 
@@ -89,8 +54,6 @@ left     = offset_x + (text_start_x - crop_left) * scale - 10
 width    = (text_end_x - text_start_x) * scale + 20
 ```
 
-- On terminal text, keep `box_h` under about 1.4 × the scaled line spacing so
-  each box covers only its own line.
 - Give every figure the headline or a side note quotes its own box. Make each
   box a separate fragment, ordered the way the speaker talks. Each box's
   caption shares its `data-fragment-index`.

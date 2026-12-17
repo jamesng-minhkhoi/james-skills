@@ -133,7 +133,7 @@ panel. Mocks drift from the truth, and readers stop believing the deck.
 | Source | Capture |
 | --- | --- |
 | A console or dashboard (store console, search console, analytics) | A page screenshot, filtered to the same date range and dimension as the claim |
-| An API, a script or a saved data file | A Terminal window running the actual query now, plus the counts from the saved file |
+| An API, a script or a saved data file | The same fact on a public web page in the browser (e.g. the store's own search page), or a chart we draw from the data. Never a Terminal capture: the audience reads it as "a nerd thing" |
 | A code or text change | The real diff (the PR's files view or `git diff`), or before and after screenshots |
 | A third-party report | A screenshot of the report page with the figure visible |
 
@@ -142,7 +142,7 @@ panel. Mocks drift from the truth, and readers stop believing the deck.
 - Crop out personal names, emails, account and organization names, and shell
   prompts (`user@host`). A deck travels further than the chat it was made in.
 - Save every capture in `evidence/` and log it in the claim table.
-- For the Terminal and browser recipes and for placing highlight boxes, open
+- For the browser recipe and for placing highlight boxes, open
   [evidence capture](references/evidence-capture.md).
 - If a capture comes out black, or the screen cannot be recorded, the
   Evidence gate is `BLOCKED`. Ask the user to fix the permission. Never fall
