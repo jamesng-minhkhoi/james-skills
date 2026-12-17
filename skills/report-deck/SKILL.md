@@ -107,9 +107,11 @@ The default order:
      check where the result is known to be non-zero.
    - **Peer comparison.** Where we stand against similar apps or rivals,
      such as the store's own benchmarks or competitors' rating counts.
-   - **Dated goals.** One per check date, written as "today → goal", with
-     the reason for each goal in the footnote. Label goals as our own
-     targets, never forecasts.
+   - **Dated goals.** One card per goal, revealed one per click: date,
+     a short label, a small drawn picture of today vs goal (bars, dots,
+     blocks) and "today → goal" underneath. Never a text timeline. The
+     reason for each goal goes in the speaker notes. Label goals as our
+     own targets, never forecasts.
 
 Long decks get a part divider with an agenda between these sections.
 
