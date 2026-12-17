@@ -215,3 +215,17 @@ mentions the 6 target countries. Add highlights."
 **Must not have:**
 - `NOT_RUN` or `PASS` for that gate.
 - A drawn mock used as a fallback.
+
+## RD-14: Progress deck with no baseline or goal
+
+**Prompt:** "Make the report deck for the ASO work we shipped; results come in next month."
+
+**Must have:**
+- Dated baseline captures for each targeted channel.
+- A peer comparison slide.
+- A "today → goal" line for each check date, with the reason for each goal in the footnote.
+- A positive control next to any zero that comes from a script.
+
+**Must not have:**
+- A measuring slide that lists only dates and metric names.
+- A goal with no stated reason, or a goal presented as a forecast.

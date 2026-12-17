@@ -100,7 +100,16 @@ The default order:
 3. Why these choices: the problem and the reasoning, shown before any results.
 4. What we did, with proof: before→after pairs and screenshots.
 5. Current status, with screenshots from the console.
-6. When we measure, with the dates and the baseline.
+6. How we'll know it worked. This section always has three parts:
+   - **Baseline.** Today's numbers for each channel the work targets (store
+     search rank, impressions, downloads, web position), each from a dated
+     capture. A zero from a script also needs a positive control: the same
+     check where the result is known to be non-zero.
+   - **Peer comparison.** Where we stand against similar apps or rivals,
+     such as the store's own benchmarks or competitors' rating counts.
+   - **Dated goals.** One per check date, written as "today → goal", with
+     the reason for each goal in the footnote. Label goals as our own
+     targets, never forecasts.
 
 Long decks get a part divider with an agenda between these sections.
 
