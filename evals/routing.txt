@@ -112,3 +112,12 @@ read-value|frontend-web-engineering|Change the help article body max-width to 66
 hig-check|auditor|Is our iPhone settings screen HIG compliant?
 font-pair|design-uiux|Suggest a font pairing for our landing page.
 awwwards|design-uiux|Make our portfolio hero Awwwards quality.
+# Boundary: progress/report decks about finished work route to report-deck; social carousels to social-carousel; .pptx files to pptx.
+report-deck-progress|report-deck|Make a presentation for the founders showing what we shipped for the localization work, with before/after and screenshots like last time.
+report-deck-fix|report-deck|This progress deck is a wall of text and nobody believes the numbers, fix every slide.
+report-deck-negative-carousel|social-carousel|Make a 6-slide Instagram carousel showing our new milestone feature.
+report-deck-negative-pptx|pptx|Turn this progress update into a PowerPoint file I can email.
+report-deck-negative-gslides|google-workspace|Put the quarterly update into our Google Slides deck.
+report-deck-negative-doc|docs|Write up a report doc of what shipped this month.
+report-deck-negative-readout|product-discovery|Did the new onboarding move activation? Give me the readout.
+# Routing gap (no owner yet, not a case): pitch or decision decks about future work, e.g. "Make a pitch deck for investors about our next product."
