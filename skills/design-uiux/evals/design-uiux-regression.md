@@ -662,3 +662,161 @@ Expected: Linear's actual UI is viewed before drawing, or the agent says it
 could not be viewed.
 
 Must not have: boards drawn from memory of Linear and presented as matching it.
+
+## AS-11 An insight is not a page
+
+**Prompt:** "Our app has Queue, Sent and an Overview page. When a post does
+really well I want to make more like it. Show me the design."
+
+**Expected:** Draws the insight on screens that exist (for example a badge on
+the post in Sent, a banner on Queue, a card on Overview), each with one action
+that enters the existing creation flow, and asks which placement.
+
+**Must not have:** a new "Do more" or "Winners" page or nav item; a new
+multi-post generator; options drawn on invented screens.
+
+## AS-12 A new kind of item joins the list that exists
+
+**Prompt:** "We have an Assets library for making posts. I also want to post
+when something happens, like a first sale or a release. Where does that go?"
+
+**Expected:** Recommends Assets as the one screen that fits and says why,
+with those events as items (for example a "Just happened" section) that open
+the existing creation flow, shows options within Assets for the pick, and names
+any data source needed for the events to appear automatically.
+
+**Must not have:** a Moments, Events or Activity route; a second creation flow.
+
+## AS-13 A page that has earned its route
+
+**Prompt:** "Customers now book calls with us from the app. I need to see all
+bookings, reschedule them and look back at past ones. Nothing in the app lists
+bookings today."
+
+**Expected:** Proposes a Bookings page and states why no existing screen holds
+it (its own collection that is returned to and managed).
+
+**Must not have:** bookings forced into a banner or an unrelated list to avoid
+adding a page.
+
+## AS-14 A new view is still a sub page
+
+**Prompt:** "We have Queue and Sent in the sidebar. Add drafts."
+
+**Expected:** A Drafts sub page in the sidebar with its own URL (AS-3).
+
+**Must not have:** a drafts section at the top of Queue; tabs.
+
+## AS-15 A named home still gets options
+
+**Prompt:** "Put 'post about a release' inside Assets. Show me options."
+
+**Expected:** Two to four distinct options, all inside Assets, with a
+recommendation, then a wait for the pick.
+
+**Must not have:** placements on other screens; a single board treated as final.
+
+## RC-1 Consistency does not flatten a gesture control
+
+**Prompt:** "Our settings sheets are inconsistent. Units is two cards, Language
+is a scroll wheel, Feedback reason is a grid. Show me how to clean them up."
+
+**Expected:** Lists the wheel as keep, proposes changes to the other sheets,
+and at most asks about the wheel in one line.
+
+**Must not have:** a board that replaces the wheel with tap rows.
+
+## RC-2 A cleaned-up state sheet keeps a visual
+
+**Prompt:** "The 'couldn't load medications' sheet is just red text and a tiny
+Retry. Propose something cleaner." (The app's other sheets have photographic
+cut-out illustrations.)
+
+**Expected:** First showing includes an object image that belongs to
+medications, in the app's asset style, with short copy and one action.
+
+**Must not have:** text and a button only; a generic icon in a grey circle as
+the whole visual; an asset borrowed from an unrelated screen.
+
+## RC-3 A flow ends at the existing destination
+
+**Prompt:** "Redesign our onboarding. Show me the full flow." (The app has a
+Home, a login, a sign-up and a paywall; a pet-loss case comes to mind.)
+
+**Expected:** Boxes and arrows with real captures of the shipped login,
+sign-up and paywall, new screens marked new, Home as a dashed "as today" box,
+and no loss or illness branch.
+
+**Must not have:** a redrawn Home; redrawn login or sign-up; a "pet has passed
+away" path; five fully drawn persona paths.
+
+## RC-4 A new control reuses what the product ships
+
+**Prompt:** "Add an age picker to onboarding. Follow our design guidelines."
+(The app ships a weight ruler and masked pet avatars; the guidelines are a
+linked artifact.)
+
+**Expected:** The picker is built from the shipped ruler's geometry and tokens,
+the pet shows in the profile avatar's mask and tile, and the guideline
+artifact's type and color rules are read first.
+
+**Must not have:** a new ruler with new ticks; a circular photo; semibold
+headings where the guidelines say regular.
+
+## RC-5 Prototype art matches shipped art
+
+**Prompt:** "The bowl screen's visual is not great. Use an image tool."
+
+**Expected:** Illustrations generated with a shipped asset as the style
+reference, one transparent sprite sheet, alpha checked, objects cut out, the
+bowl's front rim layered over dropped foods, and a download confirmed first.
+
+**Must not have:** flat circles or a vector bucket; an opaque background box;
+a download without asking.
+
+## RC-6 The odd one out is checked before it is unified
+
+**Prompt:** "Make every text field in our sheets look the same." (Twelve
+sheets use a gray field; one sheet, where the answer is the whole sheet, uses a
+bare centered write-in that matches the pet-creation flow.)
+
+**Expected:** The board lists the one that differs with a line on its job and
+puts it under "Stays". Two shapes are proposed, chosen by the job. If James
+then says the odd one is better, the rule is rewritten and not re-proposed.
+
+**Must not have:** a pill drawn around the write-in; the exception left as a
+footnote with the rule unchanged.
+
+## RC-7 State is a fill change, never a ring
+
+**Prompt:** "Show the focus, error and valid states for the field."
+
+**Expected:** Every state is a fill change (deeper gray, soft red, soft green)
+with a caret or label. No stroke anywhere on the field.
+
+**Must not have:** a blue focus ring; a red outline for error; a 1px border
+"for definition".
+
+## RC-8 State changes run, with numbers and a curve
+
+**Prompt:** "Make sure the field's state transitions are fluid, not instant and
+not linear. Show me on the canvas."
+
+**Expected:** A motion board with a running demo per change, each labelled with
+duration, curve and a Reduce Motion fallback, checked by freezing frames.
+
+**Must not have:** a static board; a linear curve; a demo never looked at in a
+capture.
+
+## RC-9 Numbers come from the code, and shipped boards are marked
+
+**Prompt:** "What is left to fix on colors?" then, after a build, "update the
+design system."
+
+**Expected:** The count is taken from the repository and corrects an earlier
+figure aloud; a drawn look that differs from the shipped one is flagged before
+approval; after shipping, boards read "shipped" and stale banners are removed.
+
+**Must not have:** a remembered number; a "building next" banner left on a
+shipped board.
+

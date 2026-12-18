@@ -13,6 +13,7 @@ board note or the handoff when a rule decides something.
 - [AS-3 An area's views are pages](#as-3-an-areas-views-are-pages)
 - [AS-4 An overview leads with charts](#as-4-an-overview-leads-with-charts)
 - [AS-5 A media product is drawn in media](#as-5-a-media-product-is-drawn-in-media)
+- [AS-6 A new page is the last resort](#as-6-a-new-page-is-the-last-resort)
 - [Check before showing](#check-before-showing)
 
 ## AS-1 Few actions per screen
@@ -91,6 +92,32 @@ For any product, media or not: when James names a reference product, open it and
 features produces the right feature list in the wrong interface. If it cannot
 be viewed, say so before drawing.
 
+## AS-6 A new page is the last resort
+
+A feature idea arrives sounding like a noun, and a noun is easy to turn into a
+sidebar item. Before drawing a new page, route or nav entry for an addition to
+an existing app, name the screen or object that could carry it, and take the
+first of these that does the job:
+
+| The idea is | Draw it as | Example |
+| --- | --- | --- |
+| A new kind of something the app already lists | Items in that list, or a section at its top | "Moments" (a sale, a release) became a "Just happened" section in Assets |
+| An insight with one obvious next step | An indicator, banner or card on a screen already visited, with that one action | "Do more of this" became "4× your usual" plus Remix this |
+| A new way to start a flow that exists | An entry into that flow, from the object that triggers it | Clicking an asset opens the existing pick 1 of 3 |
+| One more part of what is already edited | A field or section in the existing editor | A first reply becomes a second text box in the composer |
+
+A new page needs a stated reason none of the four works, usually its own
+collection of objects that people return to and manage. A new view of an
+existing area (Drafts beside Queue and Sent, a Calendar of the same posts) is
+AS-3's case: it is a sub page and needs no other reason.
+
+Placement is open when two or more existing screens could carry the feature:
+the options to show are then those placements, each drawn on the real screen.
+When only one screen fits, recommend it and say why the others do not. A home
+James already named fixes the placement only; SKILL.md step 4 still applies,
+so the options vary within that screen and you wait for the pick. This also
+holds for proposals: each proposed feature names its home.
+
 ## Check before showing
 
 Run on the capture of each board; every line should be true. A false line is
@@ -105,3 +132,5 @@ named: there, change nothing and name the miss in one line of the reply.
 - [ ] In an app with a sidebar, an area's views are sub pages, not tabs.
 - [ ] An overview (AS-4) has a chart above the fold.
 - [ ] Where the product's objects are media, the media is visible.
+- [ ] Every new page, route or nav item has a stated reason no existing screen
+      can carry it (AS-6).
