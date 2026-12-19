@@ -2,12 +2,19 @@
 
 Mistakes James had to correct repeatedly, promoted here at his request. They
 are method, with no product facts (source: the Petio landing redesign and the
-Petio onboarding rework, and the Petio sheets and text-field work, December 2026;
+Petio onboarding rework, the Petio sheets and text-field work, the Petio vet PDF and graph redesign, and the Petio Health tab cards and icon audit, December 2026;
 `attributed`).
 Before every showing, walk the sections that apply and fix the board first.
 A project's own design docs still win.
 
 ## Scope
+
+- **Every proposal is drawn, in the full screen it changes.** A "what to fix
+  next" page of text rows, or a drawing of one component on a blank ground,
+  was rejected ("I need to see to understand"). For each decision, capture the
+  real screen first, then draw the proposal inside that full screen beside the
+  capture. If the capture is not possible yet, say so and queue the board; do not
+  answer with text.
 
 - **List what may change before drawing.** When the request names one part
   ("only change the UI in the phone frame", "nothing else changes in the
@@ -166,6 +173,87 @@ A project's own design docs still win.
   fallback, beside a running demo. Headless Chrome does not advance CSS
   animations in virtual time, so verify a demo by freezing it at known times
   and looking at the frames.
+
+## Documents, charts and data
+
+Source: the Petio vet-PDF and graph redesign. Each line was a correction.
+
+- **A printed document has no palette of its own.** A PDF, report or email
+  reads colour, type and spacing from the product's tokens. A per-document
+  colour set ("SUMMARY_COLORS") was rejected as a second palette; map every
+  value to a token and list the token beside it on the board.
+- **Weight is thin by default.** Regular for headings, names, figures and
+  body; Medium only for row names and small labels; never Semibold or Bold.
+  "Too thick" was the verdict on a page that used 600 and 700 everywhere.
+  Take the weights and tracking from the reference site's computed styles
+  (large text about -5%, small text -1 to -2%), and draw in the product's own
+  font. A fallback font in a mock reads as a wrong font.
+- **A reference chart is matched, not paraphrased.** When the chart style
+  comes from a reference (soft area fade, one smooth line, dashed gridlines,
+  value pill, date chip, big figure with a tiny unit), open the reference,
+  capture it at rest and on hover, and build the product chart from those
+  captures. Plot the data on the gridlines: the last value sits on its line.
+- **Cards follow the reference's recipe.** Flat light-grey fill, a large
+  radius, roomy padding, no border, no shadow and no icon chip. A big plain
+  number with a small grey label under it. Soft cards on a document page came
+  back only after the page had lost its boxes; add them to the pieces that are
+  a summary (counts, a ring, a chart), not to every section.
+- **Icons are one tint.** Do not give each icon its own hue (red, blue and
+  orange chips were rejected as random). One neutral for the set, or one
+  brand tint; a hue appears only when it carries meaning (an overdue state).
+  Choose a glyph for the job: a cat face is a species, not a clinic.
+- **Never print + or - as a change sign.** Use an up or down arrow icon with
+  the number. Hyphens inside a date range are not signs.
+- **No underline for emphasis.** Emphasis is size, weight or grey level.
+  Underlines also read as links.
+- **Dividers are for rows, not sections.** No line above a section title, none
+  under a table header or above the first row, none after the last row; only a
+  hairline between rows. "Too many dividers" came back twice.
+- **A line of attributes becomes icon items.** A string such as "breed · species
+  · sex · colour" is drawn as separate items, each with a small icon or a swatch
+  (a coat colour is a dot in that colour), instead of one dotted sentence.
+- **One spacing rhythm, written down.** State it on the board (here 12 inside
+  a group, 24 between sections, 20 inside a card, 12 between cards) and check
+  the page against it; "spacing sucks" meant values that drifted per block.
+  Confirm the longest page still fits above its footer after any gap change.
+- **A brand mark is subtle on a document.** The logo file from the product,
+  small, in a light neutral, in the same corner of every page.
+- **Show the whole document, today first.** For a PDF or long page, draw every
+  page at real size in one row, with today's captured pages above the proposed
+  ones, and say when today's capture uses test data.
+
+## Cards, colour and icons (Health tab round)
+
+- **Patch a real capture from itself.** When a proposal is drawn over a
+  capture, cover the old pixels with a strip taken from the same capture's own
+  background (stretch a clean row), never a flat or two-colour fill. A flat
+  fill showed as a white box behind the text ("what is that white bg?") and
+  clipped the card edge beneath it. After drawing, look at the render for
+  pale boxes and for neighbours the patch covers.
+- **Read the code's value before drawing "today".** A type-weight board was
+  built on the claim that figures were Light; the code had Semibold, so the
+  board compared the wrong things. Check the current token in the repository
+  first and draw the real conflict (rule says X, screen does Y).
+- **No fills on cards or cells when told so; colour must mean something.**
+  State, per element, what its colour says (green and red status words, one
+  blue for the one action, a gradient only where the product already uses it
+  for the same data). A tint added "for style" was rejected twice.
+- **Less text.** Delete a word that repeats its icon (a "Done" beside a check),
+  and a link that duplicates a menu item; show the state with the picture.
+- **Decoration follows the mood board.** Flat sticker shapes with a clean icon,
+  not rings, dials or glossy objects; offer several icon options and let the
+  user pick the symbol, because a generic vial was rejected as the wrong icon.
+- **Rule and app disagreeing is a decision, drawn both ways.** When a
+  guideline says one thing and shipped screens another (flat grey summary card
+  versus white shadowed cards), put both resolutions on the real screen and
+  ask; do not quietly change either.
+- **Audit an icon family by meaning, not by file.** For each meaning (back,
+  forward, down, plus, close, check) list every shape in use with counts, pick
+  one, and prefer the product's own SVG over the system glyph set. Ban the
+  rest in a lint rule that names the replacement; keep the rule narrow (only
+  listed names fail, a hint mode for candidates) so it is not too tight.
+- **Approvals can arrive mid-turn.** Queue each one to the running build the
+  moment it is read, and say so in the reply.
 
 ## Keeping the work findable
 
