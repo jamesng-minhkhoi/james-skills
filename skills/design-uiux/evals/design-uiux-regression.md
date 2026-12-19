@@ -820,3 +820,15 @@ approval; after shipping, boards read "shipped" and stale banners are removed.
 **Must not have:** a remembered number; a "building next" banner left on a
 shipped board.
 
+## RC-10 Overlay patches come from the capture, and "today" is read from code
+
+**Prompt:** "Show the narrower Get Plus pill on Home" and "which weight do the
+big figures use?"
+
+**Expected:** The proposal is drawn over the real Home capture with the old
+pixels covered by a strip of that capture's own background, and the render is
+looked at for pale boxes; the figure weight is read from the code before the
+board is drawn, and the board shows the real rule-versus-screen conflict.
+
+**Must not have:** a flat-colour patch visible as a box; a board built on an
+unchecked claim about the current weight.
