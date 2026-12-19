@@ -255,6 +255,43 @@ Source: the Petio vet-PDF and graph redesign. Each line was a correction.
 - **Approvals can arrive mid-turn.** Queue each one to the running build the
   moment it is read, and say so in the reply.
 
+## Motion systems
+
+Design proposes these rules and the lint; `frontend-mobile-engineering` or
+`animate-expo` (web: `frontend-web-engineering`) writes the checker and the
+tests. This skill never writes them.
+
+- **No linear motion, springs are fine.** Draw every transition and progress
+  curve as out, in-out or a spring. A repeating loop (shimmer, float) eases
+  in-out out and back (a yoyo): a single in-out ramp restarts from rest and
+  stalls at the loop point. Continuous rotation (a spinner) and a clock that
+  only drives other values (confetti) are exempt, each listed by name with its
+  reason.
+- **A motion lint is a policy file plus a generic checker.** The policy file
+  (JSON in the repo) holds everything project-specific: the token module path,
+  the press primitives, named exemptions with reasons, out-of-scope folders,
+  and a quarantine, the recorded count of today's violations per rule. The
+  checker is generic and names no screen or number, so it works in any project
+  with motion tokens. The quarantine only shrinks: a new violation fails, and
+  fixing one must lower its recorded count. If the repo has no checker yet, the
+  proposal says one must be written.
+- **Lint the gap, not only the wrong value.** Propose a rule for a state that
+  changes colour, opacity, transform or mount with nothing animating it, and a
+  contract test that every exported primitive (a shared component such as a
+  button, row or sheet) is listed in the policy's primitive manifest or exempt
+  with a reason. An intentional snap is a named policy exemption, never a code
+  comment.
+- **Frozen-frame check for demos.** Headless browsers under virtual time may
+  not advance CSS animations (`unverified` here; it held for this project's
+  Chrome capture), so render the board at a chosen delay and look at that frame
+  before describing what it shows. That is a `rendered`-rung screenshot of the
+  drawing, not of the app.
+- **A build may depart from the drawing; report it.** The builder lists each
+  departure as a finding (an `F-*` ID, what was drawn, what shipped, why) in
+  the fix report, before the next approval is requested.
+- **"Today" in a caption comes from code.** A caption about current behaviour
+  that was not read from the repo is marked `unverified` or removed.
+
 ## Keeping the work findable
 
 - **The canvas stays tidy.** Design system on one page, the approved design on

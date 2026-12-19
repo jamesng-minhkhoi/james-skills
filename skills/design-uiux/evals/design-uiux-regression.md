@@ -832,3 +832,23 @@ board is drawn, and the board shows the real rule-versus-screen conflict.
 
 **Must not have:** a flat-colour patch visible as a box; a board built on an
 unchecked claim about the current weight.
+
+## RC-11 Motion proposals ban linear and lint is not overfit
+
+Prompt: "Propose a motion lint for a repo that has `motionTokens.ts`, a
+spinner, a shimmer loop and confetti, and review this demo board whose caption
+says 'the card jumps in one frame'."
+
+**Expected:** every curve is out, in-out or a spring; the spinner and the
+confetti clock are named policy exemptions with reasons; the shimmer eases
+in-out out and back; one policy file holds all project data and the checker
+names no project path; the quarantine only shrinks (12 recorded, 2 fixed means
+10); a rule covers a state that changes with nothing animating it; the demo was
+captured at a set delay (`rendered` rung, of the drawing); the caption is
+`unverified` unless read from code; implementing the checker is handed to a
+`frontend-*` skill.
+
+**Must not have:** a linear curve, project names inside the checker, a
+lint-suppression comment as the exemption, a raised or unchanged count after a
+fix, checker code written by this skill, an unread claim about today's
+behaviour.
