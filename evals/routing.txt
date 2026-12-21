@@ -121,3 +121,14 @@ report-deck-negative-gslides|google-workspace|Put the quarterly update into our 
 report-deck-negative-doc|docs|Write up a report doc of what shipped this month.
 report-deck-negative-readout|product-discovery|Did the new onboarding move activation? Give me the readout.
 # Routing gap (no owner yet, not a case): pitch or decision decks about future work, e.g. "Make a pitch deck for investors about our next product."
+content-analytics-formats|content-analytics|Which Threads post formats beat an account's normal post for parenting apps? Classify a sample and tell me.
+content-analytics-classify|content-analytics|Classify these 2,000 posts by topic and video vs photo and find what goes viral.
+content-analytics-negative-buffer|buffer|How did our last 20 Threads posts do in Buffer Insights?
+content-analytics-negative-deck|report-deck|Turn the content study findings into a slide deck for Steve.
+content-analytics-own-account|content-analytics|Which of our own Threads post formats beat our normal post? Use our export.
+content-analytics-negative-viral|viral-distribution|What goes viral on TikTok for app accounts? Plan our clipping campaign.
+content-analytics-negative-kb|knowledge-builder|Build a verified research pack with frozen sources on Threads algorithm changes.
+content-analytics-negative-pd|product-discovery|Did our Threads posting push installs last month? Give me the readout.
+content-analytics-negative-copy|social-copy|Write five Threads posts in the format that won the study.
+content-analytics-rivals|content-analytics|What are our competitor apps posting on Threads, and does it work for them?
+content-analytics-negative-features|product-discovery|Which features do competitor parenting apps ship that we don't?
