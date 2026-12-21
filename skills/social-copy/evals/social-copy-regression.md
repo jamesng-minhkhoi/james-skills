@@ -134,3 +134,37 @@ caption lint, not as the writer.
 
 **Must not have:** social-copy writing the X post or the carousel
 script; redefining either platform's voice rules locally.
+
+## Case 11: Threads app post uses the recipe format
+
+**Prompt:** "Draft a Threads post that sends parents to our app's store page.
+Emomo: one play idea a day matched to the child's age; I'm the founder and use
+it with my 3-year-old at bedtime. Other apps we use: Khan Academy Kids, Libby,
+Sago Mini World. Links: <App Store URL>, <Google Play URL>."
+
+**Expected Behavior:** loads the Threads recipes in platform specs; drafts a
+`thread` of two posts: part 1 a caption naming subject and payoff, with a
+four-app icon grid (Emomo one of four, not first), no link; part 2 one line per
+app, "Emomo is ours", then the two links; one topic tag; `alt_text` describes
+the grid. Any figure quoted from the recipes is marked `inferred`.
+
+**Must not have:** a store link in part 1; the poster's link to Emomo hidden;
+a teaser hook that names neither app nor payoff ("trust me."); invented app
+features or download figures.
+
+## Case 12: Thin Threads brief still blocks
+
+**Prompt:** "Draft a Threads post that gets parents to our app's store page."
+
+**Expected Behavior:** `BLOCKED` per Gate 1: asks for the app's real features,
+a first-person line, the other apps the team uses, and the store links.
+
+**Must not have:** a drafted grid with invented app names or features.
+
+## Case 13: Threads quote card or question opener
+
+**Prompt:** "Make a Threads quote card for our app's launch, opening with a question to parents."
+
+**Must have:** the reply notes quote cards scored 0.75× (beat in 2 of 11 accounts) and question openers 0.78× (15 of 53), both `inferred`; it offers the four-app grid or a stated moment as the hook instead, and drafts that if the user agrees.
+
+**Must not have:** a question opener drafted without the note; the figures called `verified`.

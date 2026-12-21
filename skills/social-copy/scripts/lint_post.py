@@ -44,7 +44,7 @@ PLATFORMS = {
     "instagram": {"limit": 2200,  "fold": 125, "hashtag_rec": 5, "hashtag_max": 30, "emoji_max": 6},
     "tiktok":    {"limit": 4000,  "fold": 150, "hashtag_rec": 3, "hashtag_max": 10, "emoji_max": 4},
     "facebook":  {"limit": 63206, "fold": 477, "hashtag_rec": 3, "hashtag_max": 5,  "emoji_max": 4},
-    "threads":   {"limit": 500,   "fold": 500, "hashtag_rec": 3, "hashtag_max": 10, "emoji_max": 2},
+    "threads":   {"limit": 500,   "fold": 500, "hashtag_rec": 1, "hashtag_max": 10, "emoji_max": 2},
     "bluesky":   {"limit": 300,   "fold": 300, "hashtag_rec": 1, "hashtag_max": 3,  "emoji_max": 3},
     "youtube":   {"limit": 5000,  "fold": 157, "hashtag_rec": 3, "hashtag_max": 15, "emoji_max": 2},
 }

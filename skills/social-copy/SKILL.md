@@ -19,7 +19,7 @@ their machine-checkable subset.
 
 - Writing or replying from an X account, threads, or account audits → `x-engagement`.
 - Building a multi-slide visual photo carousel → `social-carousel` (this skill
-  lints its caption).
+  lints its caption). Plain, undesigned app screenshots under a post stay here.
 - Structuring clipping or UGC distribution campaigns, paid or organic →
   `viral-distribution`.
 - Interface microcopy (buttons, errors, empty states) → `content-design`.
@@ -64,7 +64,9 @@ Name the platform and one format: `text`, `thread`, `visual`, `link`, or
 `story`. Load [platform specs](references/platform-specs.md) when the
 platform's fold, hashtag norms, or format recipe is needed. "story" means a
 narrative post; ephemeral Stories (Instagram/Snapchat frames) are `visual`
-posts with per-frame text — confirm which one is meant before writing. Never
+posts with per-frame text — confirm which one is meant before writing.
+A Threads post about an app follows the Threads recipes in the specs: the
+picture format, the hook in part 1 and the links in part 2. Never
 cross-post one text to several platforms verbatim; re-derive per platform (the
 hook length alone changes: 280 on X, 125 before Instagram's "more", 210 on
 LinkedIn).

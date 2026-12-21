@@ -15,7 +15,7 @@ sources are `attributed`, and the lint's constants are the enforcement copy.
 | Instagram | 2,200 | ~125 | 5 / 30 | 6 |
 | TikTok | 4,000 | ~150 | 3 / 10 | 4 |
 | Facebook | 63,206 | ~477 | 3 / 5 | 4 |
-| Threads | 500 | 500 (no fold) | 3 / 10 | 2 |
+| Threads | 500 | 500 (no fold) | 1 / 10 | 2 |
 | Bluesky | 300 | 300 (no fold) | 1 / 3 | 3 |
 | YouTube description | 5,000 | ~157 | 3 / 15 | 2 |
 
@@ -72,6 +72,43 @@ never a bare link with "thoughts?".
 outcome, built only from the source material. No invented dialogue, no
 "journey" vocabulary, no "lessons learned" list of three. End before the
 moral, not after it.
+
+## Threads: app and product posts
+
+From one study of public Threads pages, 21 Dec 2026, round 2: 2,317 thread
+openers from 91 accounts (43 drawn at random from 13 parent and app searches,
+48 named). Each feature is compared within the account: its posts' median
+score ÷ the same account's other posts' median, over accounts with 2+ posts
+each way. The author's own follow-up parts are removed from part 1's replies
+(Threads counts them, which inflates threads if left in). An
+agent sorted the pictures by eye; the same agent agreed with itself on 59 of
+60 in a blind re-check, and no person checked them. One study: every figure
+here is `inferred`, maturity anecdote. Quote it that way.
+
+- **Most picture types barely matter.** People photos, designed cards, app
+  screens, other photos and plain text all land at about 1.0×. Two
+  separately sorted types differ: the icon grid and quote cards, below.
+- **Thread of 2–4 parts:** 3.0× (90% range 2.0–4.7×); beat in 31 of 41
+  accounts.
+- **Four-app icon grid:** four app icons on a blurred wallpaper, names only,
+  marked 1/2; part 2 says what each app does. 4.5×, beat in 8 of 11 accounts
+  (12 accounts used it; one had too few posts to compare), but the range
+  is wide (0.8–47×) and all are app accounts. When the
+  poster built one of the apps, say so in part 2 ("<app> is ours"), and do not
+  put it first. Part 1 must still stand alone: its caption names subject and
+  payoff ("4 apps that make evenings with a toddler easier").
+- **Question openers:** 0.78×, beat in 15 of 53 accounts, and no more replies
+  (1.0×). State the moment instead of asking.
+- **Quote cards and text memes:** 0.75×, beat in 2 of 11. Avoid.
+- **Store links in part 2:** a link in part 1 scored 1.0× (8 of 22), so this
+  keeps part 1 a hook; it is not a measured penalty.
+- **One topic tag**, chosen for the audience's community (parents: "Mom
+  Threads"): 1.0× (16 of 35), so no engagement lift; use one for reach (Meta
+  creator guidance on Threads topics, read 7 Dec 2026). The limits table's 1 / 10: one recommended, 10 is the lint's hard ceiling.
+
+For a Threads app post, `visual` and `alt_text` describe the picture, and
+`posts` holds part 1 (caption, no link) and part 2 (what each app does, the
+disclosure, then the links).
 
 ## Evidence base for the lint rules
 
