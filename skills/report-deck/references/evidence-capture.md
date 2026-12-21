@@ -28,7 +28,21 @@ the page.
 3. Hover the cursor somewhere outside the region first, because the cursor
    gets captured too.
 4. Zoom-save the region. Keep the signed-in name, avatar, organization and
-   email outside the region, or crop them out afterwards.
+   email outside the region, or crop them out afterwards. On social posts the
+   reply box under the post shows the signed-in avatar: end the region above it.
+5. Blur what is not yours to show: a private person's handle and avatar, and a
+   child's face and full name. A brand or creator promoting their own work
+   (a business bio, or the post sells their own product; a verified badge
+   alone is not enough) stays visible. Blur with Pillow (`src`, `dst` = your crop's paths; no Pillow →
+   blur in Preview or crop the area out) and look at the result before upload:
+
+   ```python
+   from PIL import Image, ImageFilter
+   im = Image.open(src).convert("RGB")
+   for box in [(0, 0, 155, 52)]:          # (left, top, right, bottom) in crop px
+       im.paste(im.crop(box).filter(ImageFilter.GaussianBlur(14)), box)
+   im.save(dst)
+   ```
 
 The fallback is macOS `screencapture`. Chrome reports window bounds as
 `{left, top, right, bottom}`, so the width is right − left and the height is
