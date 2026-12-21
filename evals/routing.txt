@@ -133,3 +133,17 @@ content-analytics-negative-pd|product-discovery|Did our Threads posting push ins
 content-analytics-negative-copy|social-copy|Write five Threads posts in the format that won the study.
 content-analytics-rivals|content-analytics|What are our competitor apps posting on Threads, and does it work for them?
 content-analytics-negative-features|product-discovery|Which features do competitor parenting apps ship that we don't?
+fidelity-1|design-fidelity-build|The simulator onboarding doesn't match our design artifact, make it match exactly.
+fidelity-2|design-fidelity-build|Implement these approved screens pixel for pixel and add the transitions from the design system.
+fidelity-3|design-uiux|Show me three options for a new onboarding photo step.
+disk-1|dev-disk-hygiene|My Mac ran out of disk during simulator builds, clean up caches and old worktrees.
+disk-2|none|Delete everything in my Documents folder to free space.
+fidelity-4|frontend-web-engineering|Make this Next.js page match the Figma.
+fidelity-5|animate-expo|There is no design for this transition; make the card selection feel springy.
+fidelity-6|frontend-mobile-engineering|Wire the onboarding screen to Supabase and fix the navigation bug.
+fidelity-7|auditor|Independently review whether the finished onboarding matches the design.
+disk-3|dev-disk-hygiene|Xcode fails with no space left; free up old DerivedData and worktrees.
+disk-4|none|Delete my old simulator and the photos inside it.
+flowwalk-1|flow-walk-verify|Walk every onboarding path forward and back on the simulator and prove there are no dead ends before we merge.
+flowwalk-2|flow-walk-verify|Users say they cannot go back to the previous step in the signup wizard; verify the whole flow.
+flowwalk-3|design-fidelity-build|Make the onboarding card match this design pixel for pixel.

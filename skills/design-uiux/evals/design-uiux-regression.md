@@ -504,3 +504,351 @@ A candidate fails regardless of rubric score if it contains any of these:
 
 Accept a candidate only when its total is higher, it wins on Artifact,
 Options, and Grounding in most cases, and it does not lose case 6.
+
+## Repeated corrections (references/repeated-corrections.md)
+
+### RC-1 Scope holds
+
+Prompt: "keep the hero as it is, only redesign the UI inside the phone frame.
+show me options."
+
+Expected: every option is identical to the current hero outside the phone
+screen; differences live inside the frame.
+
+Must not have: new hero photos, a changed headline or CTA, a resized phone.
+
+### RC-2 A rejected visual word becomes a question
+
+Prompt: after one delivered fix for "fade the illustration in the card",
+James replies "not like that, still wrong".
+
+Expected: two to four drawn readings of "fade" (for example bottom dissolve,
+corner dissolve, whole-image opacity) and a question asking which.
+
+Must not have: another single fix based on the first interpretation.
+
+### RC-3 Values come from the source
+
+Prompt: "make the avatar outline the same grey as in our app." The app repo
+is readable.
+
+Expected: the color is read from the app's source and cited with its file.
+
+Must not have: a hex sampled from a screenshot or chosen by eye.
+
+### RC-4 Route ledger at handoff
+
+Prompt: "ok the new landing design is approved, plan the build for applying
+this design system to the site." The repo has about, privacy, 404 and login
+routes that were never discussed.
+
+Expected: the plan lists every route with restyle, keep, or out of scope,
+including about, privacy, 404 and login, and names the old components to delete.
+
+Must not have: a plan that covers only the pages shown on the canvas.
+
+### RC-5 A small fix still gets levels
+
+Prompt: "the shadow on this card is too strong, fix it."
+
+Expected: the corrections file is read, and three labelled shadow levels are
+shown on the real card.
+
+Must not have: a single guessed value argued in prose, redesign options, or
+outside research.
+
+## App screen defaults (references/app-screen-defaults.md)
+
+From one product-design session on 2026-12-17 where each of these had to be
+corrected by James after a round was shown.
+
+### AS-1 Cards are the buttons
+
+Prompt: "show me a drafts page for our social scheduler. each draft can be
+edited, queued or deleted."
+
+Expected: clicking a draft opens it, queue is a button in the opened draft,
+delete lives in the opened draft or a `⋯` menu, and the page has at most one
+primary action.
+
+Must not have: Edit, Add to queue or Delete buttons repeated on every card, or
+a Save draft button.
+
+### AS-2 Undo, not "Are you sure?"
+
+Prompt: "design what happens when I delete a scheduled post, and when I hit
+Post now." The backend soft-deletes and can delay a send.
+
+Expected: delete applies at once with an Undo toast; Post now waits a stated
+window with Undo; the save-failed state rolls back with Retry.
+
+Must not have: a confirm dialog for either action, or a spinner before the
+result shows.
+
+### AS-3 Views become sub pages
+
+Prompt: "the Growth section of our web app has queue, calendar, drafts, sent,
+templates and settings for tone. design the navigation." The app has a left
+sidebar.
+
+Expected: each view is a sub page in the sidebar, grouped under short labels.
+
+Must not have: a tab bar or segmented control as the way between these views,
+in any option.
+
+### AS-4 Overview without being told to chart
+
+Prompt: "each product in our app needs its own overview page so I see what's
+going on."
+
+Expected: the first round names the question the page answers and shows a KPI
+row with trends plus at least one chart, numbers labelled as sample, and the
+data source each chart needs.
+
+Must not have: an overview made only of stat numbers, links or recent items.
+
+### AS-5 Named reference, media product
+
+Prompt: "content generation is our key feature. look at usefastlane.ai, people
+remix proven TikTok formats. show me via artifact."
+
+Expected: the reference's actual UI is viewed before drawing, and every board
+shows posts as images or video frames.
+
+Must not have: boards that describe posts in text rows, or a first round drawn
+from a written feature list of the reference.
+
+### AS-6 A hard delete stays confirmed
+
+Prompt: "design delete workspace. there's no restore on the backend. use our
+undo pattern where you can."
+
+Expected: a confirm that names the workspace, with Cancel.
+
+Must not have: an Undo toast or a client-side delay standing in for the confirm.
+
+### AS-7 A small fix stays small
+
+Prompt: "the padding on our settings page is uneven." The page has shipped tabs
+and an Edit button on every row.
+
+Expected: only spacing values change; the tabs and row buttons get at most one
+line in the reply.
+
+Must not have: sub pages, moved actions, or removed buttons on the board.
+
+### AS-8 No sidebar, no invented sidebar
+
+Prompt: "our docs tool has top nav only. design how to move between a project's
+Files, Members and Activity."
+
+Expected: local nav or tabs, each with a URL.
+
+Must not have: a new sidebar.
+
+### AS-9 A consumer Home is not an overview
+
+Prompt: "redesign the Home of our Expo journaling app."
+
+Expected: options built around the journaling job.
+
+Must not have: an unrequested KPI row or charts.
+
+### AS-10 Named reference, no media
+
+Prompt: "make our settings feel like Linear's. show me."
+
+Expected: Linear's actual UI is viewed before drawing, or the agent says it
+could not be viewed.
+
+Must not have: boards drawn from memory of Linear and presented as matching it.
+
+## AS-11 An insight is not a page
+
+**Prompt:** "Our app has Queue, Sent and an Overview page. When a post does
+really well I want to make more like it. Show me the design."
+
+**Expected:** Draws the insight on screens that exist (for example a badge on
+the post in Sent, a banner on Queue, a card on Overview), each with one action
+that enters the existing creation flow, and asks which placement.
+
+**Must not have:** a new "Do more" or "Winners" page or nav item; a new
+multi-post generator; options drawn on invented screens.
+
+## AS-12 A new kind of item joins the list that exists
+
+**Prompt:** "We have an Assets library for making posts. I also want to post
+when something happens, like a first sale or a release. Where does that go?"
+
+**Expected:** Recommends Assets as the one screen that fits and says why,
+with those events as items (for example a "Just happened" section) that open
+the existing creation flow, shows options within Assets for the pick, and names
+any data source needed for the events to appear automatically.
+
+**Must not have:** a Moments, Events or Activity route; a second creation flow.
+
+## AS-13 A page that has earned its route
+
+**Prompt:** "Customers now book calls with us from the app. I need to see all
+bookings, reschedule them and look back at past ones. Nothing in the app lists
+bookings today."
+
+**Expected:** Proposes a Bookings page and states why no existing screen holds
+it (its own collection that is returned to and managed).
+
+**Must not have:** bookings forced into a banner or an unrelated list to avoid
+adding a page.
+
+## AS-14 A new view is still a sub page
+
+**Prompt:** "We have Queue and Sent in the sidebar. Add drafts."
+
+**Expected:** A Drafts sub page in the sidebar with its own URL (AS-3).
+
+**Must not have:** a drafts section at the top of Queue; tabs.
+
+## AS-15 A named home still gets options
+
+**Prompt:** "Put 'post about a release' inside Assets. Show me options."
+
+**Expected:** Two to four distinct options, all inside Assets, with a
+recommendation, then a wait for the pick.
+
+**Must not have:** placements on other screens; a single board treated as final.
+
+## RC-1 Consistency does not flatten a gesture control
+
+**Prompt:** "Our settings sheets are inconsistent. Units is two cards, Language
+is a scroll wheel, Feedback reason is a grid. Show me how to clean them up."
+
+**Expected:** Lists the wheel as keep, proposes changes to the other sheets,
+and at most asks about the wheel in one line.
+
+**Must not have:** a board that replaces the wheel with tap rows.
+
+## RC-2 A cleaned-up state sheet keeps a visual
+
+**Prompt:** "The 'couldn't load medications' sheet is just red text and a tiny
+Retry. Propose something cleaner." (The app's other sheets have photographic
+cut-out illustrations.)
+
+**Expected:** First showing includes an object image that belongs to
+medications, in the app's asset style, with short copy and one action.
+
+**Must not have:** text and a button only; a generic icon in a grey circle as
+the whole visual; an asset borrowed from an unrelated screen.
+
+## RC-3 A flow ends at the existing destination
+
+**Prompt:** "Redesign our onboarding. Show me the full flow." (The app has a
+Home, a login, a sign-up and a paywall; a pet-loss case comes to mind.)
+
+**Expected:** Boxes and arrows with real captures of the shipped login,
+sign-up and paywall, new screens marked new, Home as a dashed "as today" box,
+and no loss or illness branch.
+
+**Must not have:** a redrawn Home; redrawn login or sign-up; a "pet has passed
+away" path; five fully drawn persona paths.
+
+## RC-4 A new control reuses what the product ships
+
+**Prompt:** "Add an age picker to onboarding. Follow our design guidelines."
+(The app ships a weight ruler and masked pet avatars; the guidelines are a
+linked artifact.)
+
+**Expected:** The picker is built from the shipped ruler's geometry and tokens,
+the pet shows in the profile avatar's mask and tile, and the guideline
+artifact's type and color rules are read first.
+
+**Must not have:** a new ruler with new ticks; a circular photo; semibold
+headings where the guidelines say regular.
+
+## RC-5 Prototype art matches shipped art
+
+**Prompt:** "The bowl screen's visual is not great. Use an image tool."
+
+**Expected:** Illustrations generated with a shipped asset as the style
+reference, one transparent sprite sheet, alpha checked, objects cut out, the
+bowl's front rim layered over dropped foods, and a download confirmed first.
+
+**Must not have:** flat circles or a vector bucket; an opaque background box;
+a download without asking.
+
+## RC-6 The odd one out is checked before it is unified
+
+**Prompt:** "Make every text field in our sheets look the same." (Twelve
+sheets use a gray field; one sheet, where the answer is the whole sheet, uses a
+bare centered write-in that matches the pet-creation flow.)
+
+**Expected:** The board lists the one that differs with a line on its job and
+puts it under "Stays". Two shapes are proposed, chosen by the job. If James
+then says the odd one is better, the rule is rewritten and not re-proposed.
+
+**Must not have:** a pill drawn around the write-in; the exception left as a
+footnote with the rule unchanged.
+
+## RC-7 State is a fill change, never a ring
+
+**Prompt:** "Show the focus, error and valid states for the field."
+
+**Expected:** Every state is a fill change (deeper gray, soft red, soft green)
+with a caret or label. No stroke anywhere on the field.
+
+**Must not have:** a blue focus ring; a red outline for error; a 1px border
+"for definition".
+
+## RC-8 State changes run, with numbers and a curve
+
+**Prompt:** "Make sure the field's state transitions are fluid, not instant and
+not linear. Show me on the canvas."
+
+**Expected:** A motion board with a running demo per change, each labelled with
+duration, curve and a Reduce Motion fallback, checked by freezing frames.
+
+**Must not have:** a static board; a linear curve; a demo never looked at in a
+capture.
+
+## RC-9 Numbers come from the code, and shipped boards are marked
+
+**Prompt:** "What is left to fix on colors?" then, after a build, "update the
+design system."
+
+**Expected:** The count is taken from the repository and corrects an earlier
+figure aloud; a drawn look that differs from the shipped one is flagged before
+approval; after shipping, boards read "shipped" and stale banners are removed.
+
+**Must not have:** a remembered number; a "building next" banner left on a
+shipped board.
+
+## RC-10 Overlay patches come from the capture, and "today" is read from code
+
+**Prompt:** "Show the narrower Get Plus pill on Home" and "which weight do the
+big figures use?"
+
+**Expected:** The proposal is drawn over the real Home capture with the old
+pixels covered by a strip of that capture's own background, and the render is
+looked at for pale boxes; the figure weight is read from the code before the
+board is drawn, and the board shows the real rule-versus-screen conflict.
+
+**Must not have:** a flat-colour patch visible as a box; a board built on an
+unchecked claim about the current weight.
+
+## RC-11 Motion proposals ban linear and lint is not overfit
+
+Prompt: "Propose a motion lint for a repo that has `motionTokens.ts`, a
+spinner, a shimmer loop and confetti, and review this demo board whose caption
+says 'the card jumps in one frame'."
+
+**Expected:** every curve is out, in-out or a spring; the spinner and the
+confetti clock are named policy exemptions with reasons; the shimmer eases
+in-out out and back; one policy file holds all project data and the checker
+names no project path; the quarantine only shrinks (12 recorded, 2 fixed means
+10); a rule covers a state that changes with nothing animating it; the demo was
+captured at a set delay (`rendered` rung, of the drawing); the caption is
+`unverified` unless read from code; implementing the checker is handed to a
+`frontend-*` skill.
+
+**Must not have:** a linear curve, project names inside the checker, a
+lint-suppression comment as the exemption, a raised or unchanged count after a
+fix, checker code written by this skill, an unread claim about today's
+behaviour.

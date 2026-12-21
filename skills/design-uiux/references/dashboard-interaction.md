@@ -101,7 +101,7 @@ finished only when these hidden or conditional surfaces work.
 | Brief safe confirmation | Toast or inline status | Toast as only proof of a consequential write |
 | Persistent network/data state | Banner or durable status | Disappearing warning |
 | Contextual edit/filter | Drawer, sheet, or popover | Losing dashboard context |
-| Complex/destructive decision | Dialog or route | Accidental commit or ambiguous cancel |
+| Complex decision, or a destructive one that gate 9 says needs a confirm | Dialog or route | Accidental commit or ambiguous cancel |
 | Long-running bulk action | Progress with cancel/result summary | Frozen page or fake completion |
 
 ## Accessibility and keyboard

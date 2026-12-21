@@ -147,7 +147,8 @@ evidence. "Looks good", "seems clean", and "modern" are not verdicts.
    A delete the user can reverse (soft delete, restore window) gets undo
    and no confirm, in bulk too: the undo toast states the count. An
    **irreversible action** (hard delete, a payment, or a change only someone
-   else can reverse) gets a confirm that names the object, and the count
+   else can reverse), except an outward send the product can hold back for an
+   undo window ([AS-2](app-screen-defaults.md#as-2-optimistic-with-undo)), gets a confirm that names the object, and the count
    when there are several. When the backend's behaviour is unknown, treat the action as
    irreversible and list "can this be undone?" as an open question in the
    handoff. Each
