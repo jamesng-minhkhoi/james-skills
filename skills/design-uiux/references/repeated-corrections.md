@@ -7,6 +7,20 @@ Petio onboarding rework, the Petio sheets and text-field work, the Petio vet PDF
 Before every showing, walk the sections that apply and fix the board first.
 A project's own design docs still win.
 
+## Controls
+
+- **No icon circles.** An icon inside a circle (or a rounded square) used as
+  a button, option chip or status mark was rejected on sight (Petio, Dec 2026).
+  Draw an action as a pill button or a row with the icon inline, and a set of
+  related options as rows in one soft card. Circles are only the system's own:
+  back/close glass circle, avatars, the selection check.
+
+- **Stacked icons, not tinted ones; one right-hand column; few sheet actions.**
+  Show what someone may do as overlapping neutral icon tiles (avatar-stack
+  idiom), keep check and chevron in one trailing column, use the app's real
+  chevron glyphs and an exit icon for Leave, and cap a sheet at one primary
+  action plus one quiet link (Petio, Dec 2026).
+
 ## Scope
 
 - **Every proposal is drawn, in the full screen it changes.** A "what to fix
@@ -101,6 +115,19 @@ A project's own design docs still win.
   selected are a change of fill (one step deeper, or a soft tint) plus a
   caret or label, never a ring. A first board that used rings was rejected as
   not premium. Draw every state on a plain fill and check no stroke crept in.
+
+- **Row, chip and option states are one fixed recipe.** Pressed is the row
+  highlight (never scale, never a tint); selected is a deeper fill plus a mark,
+  and the label keeps its weight, size and colour. A selected option that turns
+  bold or blue, or gets a border, was rejected repeatedly. Draw default,
+  pressed and selected on every row board, and build them from the shared
+  primitive, never per-screen border and weight styles.
+
+- **Assets are generated rasters, never drawn art.** A 3D or sticker item that the
+  design shows but the repo lacks is generated in the design's art style and cut
+  out; hand-drawn SVG or code art was rejected outright.
+- **A reworked flow deletes the old one.** Screens the approved flow does not show
+  must be gone, not just unlinked from the main path.
 
 ## Flows and onboarding
 
