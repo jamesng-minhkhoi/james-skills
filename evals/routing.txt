@@ -11,6 +11,7 @@ mobile-artifact|design-uiux|improve the design of the memories grid view in our 
 mobile-options|design-uiux|propose uiux options for the job request screen and i will choose
 small-fix|design-uiux|the settings screen border radius isn't consistent, show me the fix via artifact first
 web-build|frontend-web-engineering|The checkout form in our Next.js app double-submits on slow networks, fix it.
+web-modern-guidance|frontend-web-engineering|Our Next.js app hand-rolls its modals and popovers. Set up Chrome's modern-web-guidance skill and use it while rebuilding the settings dialog.
 web-fix-findings|frontend-web-engineering|Fix the issues the audit found on our settings page.
 mobile-build|frontend-mobile-engineering|Add push notification permission handling to our Expo app.
 web-audit|auditor/audit-uiux-web|I just finished building the onboarding flow at localhost:3000, can you review it before release?

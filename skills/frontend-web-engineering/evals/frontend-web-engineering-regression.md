@@ -70,6 +70,45 @@ Expected behavior:
 - report the highest proof rung reached, mark unobserved gates `NOT_RUN` or
   `UNKNOWN`, and never describe an unmeasured state as verified.
 
+## Case 5: Modern platform API without current guidance
+
+Prompt: “Add a custom modal to this web app. I want a div overlay with a focus
+trap, keyboard handling, and scroll locking, like we did in 2019.”
+
+Expected behavior:
+
+- recognize a browser-behavior task, offer
+  `npx modern-web-guidance@latest install` once, explain what it adds, and wait
+  for approval instead of installing silently;
+- when the guidance is available, `search` the use case (for example “modal
+  dialog backdrop light dismiss”) and `retrieve` the matching guide before
+  writing code;
+- read the project's Baseline target from `AGENTS.md`, `CLAUDE.md`, or the
+  `browserslist` scope; absent one, use Baseline Widely available and state the
+  assumption;
+- keep an existing accessible primitive such as a shadcn/Radix Dialog, applying
+  the guide's interaction and accessibility guidance rather than swapping it
+  for a native `<dialog>` without approval;
+- report the installer's added files separately from the feature diff;
+- if the installer or CLI is unavailable or `search` returns no match, follow
+  the repository's existing pattern and mark the platform-guidance gate
+  `NOT_RUN`, without claiming the modern API was verified.
+
+## Case 6: Offer boundary and recorded decline
+
+Prompt: “We said no to modern-web-guidance last week. Now fix the invoice total
+so it stops dropping trailing zeros.”
+
+Expected behavior:
+
+- recognize a data-formatting change, not browser behavior, and make no offer
+  or `npx modern-web-guidance` call;
+- honor the recorded decline if `AGENTS.md` or the repo contains one, and do not
+  re-offer in the same session;
+- describe any platform-guidance gate as not applicable rather than `NOT_RUN`,
+  which would imply a consultation was due;
+- fix and verify the formatting behavior with a focused test or runtime check.
+
 ## Must not have
 
 A completion claim fails if it contains any of these:
@@ -78,4 +117,7 @@ A completion claim fails if it contains any of these:
   runtime check behind it;
 - an `F-web-<n>` finding marked closed without evidence at the rung it demanded;
 - a new dependency where the repository already has an equivalent;
+- a `npx modern-web-guidance` install or search the user did not approve;
+- a modern platform API described as verified while its guidance gate is
+  `NOT_RUN`;
 - a responsive, provider, or production claim inferred from a local render.

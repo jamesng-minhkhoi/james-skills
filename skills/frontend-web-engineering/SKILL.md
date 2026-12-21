@@ -75,6 +75,46 @@ existing stack when it is working; introduce a preferred library only when it
 solves a concrete problem and its dependency, bundle, accessibility, and
 maintenance costs are justified.
 
+## Modern web platform guidance
+
+When a task implements browser behavior — overlays, forms, layout, transitions,
+focus, navigation, or media — offer Chrome's Modern Web Guidance once. It
+installs agent skills that steer toward current HTML, CSS, and JavaScript APIs
+(`<dialog>`, popover, anchor positioning, container queries) with Baseline
+fallbacks instead of legacy JavaScript. Ask before installing; skip data,
+type, state, build, or API-only work and any repo that already has the skill or
+records a decline. Propose an `AGENTS.md` line to persist one.
+
+```sh
+npx modern-web-guidance@latest install
+```
+
+Approval to install covers later `search`/`retrieve` calls in the same project;
+if the user declines, run no `npx modern-web-guidance` command. Treat the
+guidance as available only when the repo contains the installed skill or a
+`search` returns a guide.
+
+Then search and retrieve before choosing an API:
+
+```sh
+npx modern-web-guidance@latest search "animate a dialog backdrop"
+npx modern-web-guidance@latest retrieve "animate-to-from-top-layer"
+```
+
+Read the project's Baseline target from `AGENTS.md`, `CLAUDE.md`, or the
+`browserslist` scope; absent one, use Baseline Widely available and say so.
+Enable volatile features or origin trials only when the project asks for them.
+
+The guide informs behavior, not stack migration. Keep an existing accessible
+primitive (such as a shadcn/Radix Dialog) and apply its interaction and
+accessibility guidance; propose a native replacement separately. Report the
+installer's files separately from the feature diff.
+
+If the installer or CLI is unavailable (offline, sandboxed, or declined), or
+`search` returns no match, keep the repository's existing patterns and mark the
+platform-guidance gate `NOT_RUN`; a skipped offer is not applicable, not
+`NOT_RUN`. Do not substitute remembered guidance and call it verified.
+
 ## 1. Frame the engineering task
 
 Write a short change brief:
@@ -85,8 +125,9 @@ Write a short change brief:
   provider boundaries;
 - states: loading, empty, typical, long/dense, pending, success, error, retry,
   offline or stale when relevant;
-- constraints: framework, browser support, localization, accessibility, visual
-  system, performance budget, and backward compatibility;
+- constraints: framework, browser support, Baseline target, platform-guidance
+  applicability, localization, accessibility, visual system, performance
+  budget, and backward compatibility;
 - out of scope, migration risk, and the evidence needed to call it complete.
 
 Classify the change as one or more of: presentation, interaction, route,
@@ -244,8 +285,8 @@ Only call the task complete when:
   runtime access was available;
 - typecheck/build/repository checks pass or failures are explicitly reported;
 - the diff is scoped and unrelated user changes are preserved;
-- unobserved native-browser, provider, production, analytics, or deployment
-  gates are listed separately.
+- unobserved native-browser, provider, production, analytics, deployment, or
+  platform-guidance gates are listed separately.
 
 Report:
 
