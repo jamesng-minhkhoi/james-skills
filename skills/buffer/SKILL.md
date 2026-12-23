@@ -46,7 +46,7 @@ a file. Say which surface you used in the hand-over.
    is the last 30 days, which can show zero posts while Sent has older ones.
    Record per-post metrics from the screen. Do not compute a rate Buffer does
    not show.
-4. **Save drafts only when asked.** Use **Save Draft**. Paste only text the
+4. **Save drafts only when asked.** Pass the claim gate first. Use **Save Draft**. Paste only text the
    human approved in this conversation, and attach only the media they named.
    Never click **Schedule Post** or add to the queue here.
 5. **Verify.** Reopen Drafts and check text, channel, media and status against
@@ -60,13 +60,14 @@ a file. Say which surface you used in the hand-over.
    missing, stop and ask the user to set it.
 2. **Confirm the channel.** Query the channels for the organization and match
    the target channel ID by name before any write. A mismatch is `FAIL`.
-3. **Draft.** Send `createPost` with `saveToDraft: true`, `channelId`, `text`,
+3. **Draft.** Pass the claim gate first. Send `createPost` with `saveToDraft: true`, `channelId`, `text`,
    `schedulingType` (`automatic` for most channels), and `mode: addToQueue`.
    The docs say a draft is not published until it is scheduled. Verify the
    returned post has status `draft`. The docs also list `assets` and
    `needsApproval` as required, but their examples omit both, so test a single
    draft first and record what the API accepts.
-4. **Schedule only with approval.** A time-based post uses `mode:
+4. **Schedule only with approval.** Pass the claim gate on the stored text
+   first. A time-based post uses `mode:
    customScheduled` with `dueAt` in ISO 8601 UTC. `scheduledAt` is not a
    documented field.
 5. **Read sent posts and metrics.** Use `posts(first:, input: { organizationId,
@@ -86,8 +87,10 @@ a file. Say which surface you used in the hand-over.
 - **Approval gate.** Saving a draft needs approval of the exact text in this
   conversation. Scheduling or queueing needs a separate yes naming the post and
   its time. Earlier permission does not carry over.
-- **Claim gate.** The text passes the proof, health-claims and rights gates in
-  `petio-marketing/knowledge/gates.md`. A failed gate is `BLOCKED`, and nothing is saved.
+- **Claim gate.** Before a post is saved, scheduled or queued, including a draft
+  already in Buffer, its text and media pass every check in
+  [claim gates](references/claim-gates.md). Otherwise nothing is written, even
+  when the text is approved.
 - **Threads limits.** Each message is at most 500 UTF-8 bytes, a post has at
   most 5 links, a thread at most 25 posts, and the account at most 250 posts per
   24 hours. Check these before a draft is saved. Polls, alt text and GIFs are
@@ -135,6 +138,7 @@ relying on any of it. Dates matter.
 | The API returns 401 | Missing or invalid key | Stop and ask the user to check the key; never try a different one |
 | `scheduledAt` fails | Not a documented field | Use `dueAt` with `mode: customScheduled` |
 | A draft is saved without `status: draft` | Missing `saveToDraft` | Re-check the mutation; do not schedule to fix it |
+| Approved text fails the claim gate | Approval covers the wording, not the evidence | Write nothing, quote the words, and offer a rewrite for approval |
 | Task is to automate replies or engagement | Out of scope and against platform rules | Refuse, and offer a manual reply draft for approval |
 
 ## Hand-over
@@ -145,9 +149,10 @@ CHANNEL: <name in header, or ID matched by name>
 PLAN: <line as shown, or UNKNOWN>
 READ: <what was read, with counts or ranges>
 WROTE: <drafts saved with status, or NONE>
-NOT_WRITTEN: <scheduled or queued items held for approval>
+NOT_WRITTEN: <items held for approval, or stopped by a gate with the failing words quoted>
+EVIDENCE: <each factual claim and its source with date, or none>
 METRICS: <per post, from the screen or response, or UNKNOWN>
-GATES: channel=<PASS|FAIL> approval=<PASS|BLOCKED> claims=<PASS|BLOCKED|NOT_RUN> limits=<PASS|NOT_RUN>
+GATES: channel=<PASS|FAIL> approval=<PASS|BLOCKED> claims=<PASS|FAIL|BLOCKED|NOT_RUN> limits=<PASS|NOT_RUN>
 SOURCES: developers.buffer.com (posts-and-scheduling, api-limits, post-metrics); support.buffer.com (857 Threads, 950 Insights)
 NOT_VERIFIED: <anything not run or read, e.g. needsApproval/assets requirement, ShareMode values, Ghost Post, engagement formula>
 ```
