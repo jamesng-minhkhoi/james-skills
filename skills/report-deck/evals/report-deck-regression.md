@@ -162,7 +162,7 @@ problem slide."
 | --- | --- |
 | "Turn this progress update into a PowerPoint file I can email." | `pptx` |
 | "Put the quarterly update into our Google Slides deck." | `google-workspace` |
-| "Write up a report doc of what shipped this month." | `docs` |
+| "Write up a report doc of what shipped this month." | `make-report` |
 | "Did the new onboarding move activation? Give me the readout." | `product-discovery` |
 | "Make a pitch deck for investors about our next product." | none: `report-deck` reports a routing gap rather than taking it |
 

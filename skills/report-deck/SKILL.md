@@ -27,7 +27,7 @@ Requests this skill does not own:
 | Instagram, TikTok or LinkedIn photo carousel | `social-carousel` |
 | A `.pptx` or `.potx` file | `pptx` |
 | Google Slides | `google-workspace` |
-| A written report or document, not slides | `docs` |
+| A written report, or a "report" with no format named | `make-report` with evidence, `docs` for prose |
 | A post-launch metric readout, or a judgement on a shipped feature | `product-discovery` |
 | One standalone chart or diagram | `diagram-design` |
 | A promo or walkthrough video | `product-video` |

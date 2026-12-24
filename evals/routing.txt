@@ -119,7 +119,13 @@ report-deck-fix|report-deck|This progress deck is a wall of text and nobody beli
 report-deck-negative-carousel|social-carousel|Make a 6-slide Instagram carousel showing our new milestone feature.
 report-deck-negative-pptx|pptx|Turn this progress update into a PowerPoint file I can email.
 report-deck-negative-gslides|google-workspace|Put the quarterly update into our Google Slides deck.
-report-deck-negative-doc|docs|Write up a report doc of what shipped this month.
+report-deck-negative-doc|make-report|Write up a report doc of what shipped this month.
+make-report-test|make-report|Test the hotfix, collect screenshots, and give me a report I can download as PDF.
+make-report-fix|make-report|This incident report is a wall of text, make it easy to skim with charts and a flow chart.
+make-report-progress|make-report|Make a progress report with screenshots of what we finished.
+make-report-negative-deck|report-deck|Turn this test report into slides for Friday.
+make-report-negative-docs|docs|Draft a partnership proposal document the team can edit and comment on.
+make-report-negative-docx|docx|Give me this report as a Word file.
 report-deck-negative-readout|product-discovery|Did the new onboarding move activation? Give me the readout.
 # Routing gap (no owner yet, not a case): pitch or decision decks about future work, e.g. "Make a pitch deck for investors about our next product."
 content-analytics-formats|content-analytics|Which Threads post formats beat an account's normal post for parenting apps? Classify a sample and tell me.
